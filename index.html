@@ -6,261 +6,325 @@
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="J.A.R.V.I.S." />
-<meta name="theme-color" content="#050B16" />
+<meta name="theme-color" content="#2563eb" id="metaThemeColor" />
 <link rel="manifest" href="./manifest.json" />
-<title>J.A.R.V.I.S. · Home Command</title>
+<title>J.A.R.V.I.S. · 智能中枢与生活工作台</title>
 <style>
   :root {
-    --bg: #050b16;
-    --bg2: #0a1426;
-    --card: rgba(13, 25, 48, 0.80);
-    --card-border: rgba(56, 189, 248, 0.22);
-    --cyan: #38bdf8;
-    --cyan-bright: #7dd3fc;
-    --teal: #2dd4bf;
-    --purple: #a78bfa;
-    --amber: #fbbf24;
-    --rose: #fb7185;
-    --green: #34d399;
-    --text: #e2e8f0;
-    --muted: #94a3b8;
+    color-scheme: light;
+    --bg: #f4f6fb;
+    --panel: #ffffff;
+    --panel-2: #f8fafc;
+    --line: #e2e8f0;
+    --text: #0f172a;
+    --sub: #475569;
+    --muted: #64748b;
+    --accent: #2563eb;
+    --accent-soft: #dbeafe;
+    --teal: #0d9488;
+    --purple: #7c3aed;
+    --amber: #d97706;
+    --amber-soft: #fef3c7;
+    --rose: #dc2626;
+    --rose-soft: #fee2e2;
+    --green: #16a34a;
+    --green-soft: #dcfce7;
+    --shadow: 0 6px 24px rgba(15, 23, 42, 0.06);
+    --radius: 14px;
     --safe-b: env(safe-area-inset-bottom, 0px);
     --safe-t: env(safe-area-inset-top, 0px);
   }
-  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  [data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #0b1120;
+    --panel: #111827;
+    --panel-2: #1e293b;
+    --line: #334155;
+    --text: #f8fafc;
+    --sub: #e2e8f0;
+    --muted: #94a3b8;
+    --accent: #60a5fa;
+    --accent-soft: rgba(96, 165, 250, 0.20);
+    --teal: #2dd4bf;
+    --purple: #a78bfa;
+    --amber: #fbbf24;
+    --amber-soft: rgba(251, 191, 36, 0.18);
+    --rose: #f87171;
+    --rose-soft: rgba(248, 113, 113, 0.18);
+    --green: #4ade80;
+    --green-soft: rgba(74, 222, 128, 0.18);
+    --shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+  *::-webkit-scrollbar { width: 6px; height: 6px; }
+  *::-webkit-scrollbar-track { background: transparent; }
+  *::-webkit-scrollbar-thumb { background: var(--line); border-radius: 999px; }
+  *::-webkit-scrollbar-thumb:hover { background: var(--muted); }
   html, body {
     height: 100%;
-    background: radial-gradient(circle at 18% 0%, #0e2447 0%, #050b16 55%, #030712 100%);
+    background: var(--bg);
     color: var(--text);
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Microsoft YaHei", sans-serif;
+    font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", "Hiragino Kaku Gothic ProN", sans-serif;
+    line-height: 1.55;
     overflow-x: hidden;
+    transition: background-color 0.18s ease, color 0.18s ease;
   }
-  .topbar {
-    position: sticky;
-    top: 0;
-    z-index: 40;
-    padding: calc(10px + var(--safe-t)) 14px 10px;
-    background: rgba(5, 11, 22, 0.90);
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
-    border-bottom: 1px solid var(--card-border);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-  }
-  .brand { display: flex; align-items: center; gap: 10px; }
-  .arc {
-    width: 32px; height: 32px; border-radius: 50%;
-    background: radial-gradient(circle, #e0f2fe 0%, #38bdf8 35%, rgba(56,189,248,0.12) 70%);
-    border: 2px solid var(--cyan);
-    box-shadow: 0 0 18px rgba(56, 189, 248, 0.65), inset 0 0 10px rgba(255,255,255,0.7);
-    position: relative; flex-shrink: 0;
-  }
-  .arc::after {
-    content: ""; position: absolute; inset: 4px; border-radius: 50%;
-    border: 1px dashed rgba(224,242,254,0.85); animation: spin 12s linear infinite;
-  }
-  @keyframes spin { to { transform: rotate(360deg); } }
-  .brand-title { font-size: 15px; font-weight: 800; letter-spacing: 1.4px; color: #f8fafc; }
-  .brand-sub { font-size: 10.5px; color: var(--cyan-bright); opacity: 0.9; margin-top: 1px; }
-  .top-actions { display: flex; align-items: center; gap: 6px; }
-  .pill {
-    font-size: 11px; font-weight: 700; padding: 5px 9px; border-radius: 999px;
-    border: 1px solid rgba(148,163,184,0.28); background: rgba(15, 23, 42, 0.8);
-    color: var(--muted); white-space: nowrap;
-  }
-  .pill.lan { color: var(--green); border-color: rgba(52,211,153,0.45); background: rgba(6,78,59,0.35); }
-  .pill.ts  { color: var(--cyan-bright); border-color: rgba(56,189,248,0.45); background: rgba(12,74,110,0.4); }
-  .pill.err { color: var(--rose); border-color: rgba(251,113,133,0.45); background: rgba(136,19,55,0.35); }
-  .icon-btn {
-    width: 32px; height: 32px; border-radius: 10px;
-    border: 1px solid var(--card-border); background: rgba(15, 23, 42, 0.8);
-    color: var(--cyan-bright); font-size: 15px; cursor: pointer;
-    display: inline-flex; align-items: center; justify-content: center;
-  }
-  .icon-btn:active { transform: scale(0.94); }
+  button, input, select, textarea { font: inherit; color: var(--text); }
+  input::placeholder, textarea::placeholder { color: var(--muted); opacity: 0.9; }
+  select option { background: var(--panel); color: var(--text); }
 
-  main { max-width: 860px; margin: 0 auto; padding: 12px 12px calc(86px + var(--safe-b)); }
-  .tab-pane { display: none; animation: fadeIn 0.16s ease; }
+  /* Top Bar (UniBank unified design language) */
+  .topbar {
+    position: sticky; top: 0; z-index: 40;
+    padding: calc(10px + var(--safe-t)) 16px 10px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--line);
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .brand-logo {
+    width: 38px; height: 38px; border-radius: 11px; flex: 0 0 auto;
+    background: linear-gradient(135deg, #2563eb, #7c3aed);
+    color: #fff; font-weight: 900; font-size: 13px; letter-spacing: 0.3px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .brand-title { font-size: 15px; font-weight: 800; color: var(--text); line-height: 1.25; }
+  .brand-sub { font-size: 11.5px; color: var(--muted); margin-top: 1px; }
+  .top-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+  .pill {
+    font-size: 11.5px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+    border: 1px solid var(--line); background: var(--panel-2); color: var(--sub); white-space: nowrap;
+  }
+  .pill.lan { color: var(--green); border-color: transparent; background: var(--green-soft); }
+  .pill.ts  { color: var(--accent); border-color: transparent; background: var(--accent-soft); }
+  .pill.err { color: var(--rose); border-color: transparent; background: var(--rose-soft); }
+  .icon-btn {
+    height: 32px; padding: 0 10px; border-radius: 9px;
+    border: 1px solid var(--line); background: var(--panel); color: var(--text);
+    font-size: 13px; font-weight: 600; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+    transition: all 0.14s;
+  }
+  .icon-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .icon-btn:active { transform: scale(0.96); }
+
+  /* Desktop Top Nav Bar (matches UniBank) + Mobile Bottom Nav */
+  .top-nav {
+    background: var(--panel); border-bottom: 1px solid var(--line);
+    padding: 6px 16px; display: none; gap: 6px; overflow-x: auto; scrollbar-width: none;
+    justify-content: center;
+  }
+  .top-nav::-webkit-scrollbar { display: none; }
+  .top-nav .tn-btn {
+    border: 1px solid transparent; background: transparent; color: var(--sub);
+    padding: 7px 14px; border-radius: 10px; cursor: pointer; font-size: 13px; font-weight: 700;
+    transition: all 0.14s; white-space: nowrap;
+  }
+  .top-nav .tn-btn:hover { background: var(--panel-2); color: var(--text); }
+  .top-nav .tn-btn.active { background: var(--accent-soft); color: var(--accent); border-color: rgba(37, 99, 235, 0.25); }
+  @media (min-width: 760px) {
+    .top-nav { display: flex; }
+    .bottom-nav { display: none !important; }
+    main { padding-bottom: 36px !important; }
+  }
+
+  main { max-width: 1120px; margin: 0 auto; padding: 14px 14px calc(84px + var(--safe-b)); }
+  .tab-pane { display: none; animation: fadeIn 0.14s ease; }
   .tab-pane.active { display: block; }
-  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
 
   .card {
-    background: var(--card); border: 1px solid var(--card-border);
-    border-radius: 18px; padding: 13px; margin-bottom: 12px;
-    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.32);
-    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    background: var(--panel); border: 1px solid var(--line);
+    border-radius: var(--radius); padding: 16px; margin-bottom: 14px;
+    box-shadow: var(--shadow);
   }
-  .card-hd { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
-  .card-title { font-size: 13px; font-weight: 700; letter-spacing: 0.5px; color: var(--cyan-bright); display: flex; align-items: center; gap: 6px; }
-  .card-meta { font-size: 11px; color: var(--muted); }
+  .card-hd { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+  .card-title { font-size: 14px; font-weight: 800; color: var(--text); display: flex; align-items: center; gap: 6px; }
+  .card-meta { font-size: 12px; color: var(--muted); }
 
-  .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-  @media (min-width: 620px) { .stats-grid { grid-template-columns: repeat(4, 1fr); } }
-  .stat { background: rgba(7, 15, 31, 0.72); border: 1px solid rgba(56, 189, 248, 0.16); border-radius: 13px; padding: 9px 11px; }
-  .stat-k { font-size: 11px; color: var(--muted); }
-  .stat-v { font-size: 17px; font-weight: 800; color: #f8fafc; margin-top: 2px; }
-  .stat-s { font-size: 11px; color: var(--teal); margin-top: 2px; }
+  .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  @media (min-width: 640px) { .stats-grid { grid-template-columns: repeat(4, 1fr); } }
+  .stat { background: var(--panel-2); border: 1px solid var(--line); border-radius: 12px; padding: 11px 12px; }
+  .stat-k { font-size: 11.5px; color: var(--muted); font-weight: 600; }
+  .stat-v { font-size: 18px; font-weight: 800; color: var(--text); margin-top: 2px; }
+  .stat-s { font-size: 11.5px; color: var(--sub); margin-top: 2px; }
 
-  .btn-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-  @media (min-width: 620px) { .btn-grid { grid-template-columns: repeat(4, 1fr); } }
+  .btn-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; }
+  @media (min-width: 640px) { .btn-grid { grid-template-columns: repeat(4, 1fr); } }
   .cmd-btn {
-    border: 1px solid rgba(56, 189, 248, 0.25);
-    background: linear-gradient(145deg, rgba(14, 34, 66, 0.9), rgba(8, 19, 39, 0.95));
-    color: #f1f5f9; border-radius: 14px; padding: 11px 10px; font-size: 12.5px; font-weight: 600;
+    border: 1px solid var(--line); background: var(--panel-2); color: var(--text);
+    border-radius: 12px; padding: 11px 12px; font-size: 13px; font-weight: 700;
     cursor: pointer; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; text-align: left;
-    transition: border-color 0.15s, transform 0.1s;
+    transition: all 0.14s;
   }
-  .cmd-btn:active { transform: scale(0.96); border-color: var(--cyan); }
-  .cmd-btn .em { font-size: 19px; }
-  .cmd-btn .sub { font-size: 10.5px; color: var(--muted); font-weight: 400; }
-  .cmd-btn.warn { border-color: rgba(251, 191, 36, 0.42); }
-  .cmd-btn.ok   { border-color: rgba(52, 211, 153, 0.44); }
-  .cmd-btn.purp { border-color: rgba(167, 139, 250, 0.42); }
-  .cmd-btn.night { border-color: rgba(129, 140, 248, 0.55); background: linear-gradient(145deg, rgba(30, 27, 75, 0.92), rgba(15, 23, 42, 0.96)); }
+  .cmd-btn:hover { border-color: var(--accent); background: var(--accent-soft); }
+  .cmd-btn:active { transform: scale(0.97); }
+  .cmd-btn .em { font-size: 18px; }
+  .cmd-btn .sub { font-size: 11px; color: var(--muted); font-weight: 500; }
+  .cmd-btn.warn { border-color: rgba(217, 119, 6, 0.38); }
+  .cmd-btn.ok   { border-color: rgba(22, 163, 74, 0.38); }
+  .cmd-btn.purp { border-color: rgba(124, 58, 237, 0.35); }
+  .cmd-btn.night { border-color: rgba(37, 99, 235, 0.38); background: var(--accent-soft); }
 
   .row-list { display: flex; flex-direction: column; gap: 8px; }
   .row-item {
-    background: rgba(7, 15, 31, 0.65); border: 1px solid rgba(148, 163, 184, 0.14);
-    border-radius: 12px; padding: 9px 11px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    background: var(--panel-2); border: 1px solid var(--line);
+    border-radius: 11px; padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
   }
   .row-main { min-width: 0; flex: 1; }
-  .row-title { font-size: 13px; font-weight: 600; color: #f8fafc; word-break: break-word; }
-  .row-sub { font-size: 11px; color: var(--muted); margin-top: 3px; line-height: 1.45; }
-  .tag { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 8px; white-space: nowrap; flex-shrink: 0; }
-  .tag-cyan { background: rgba(56,189,248,0.16); color: var(--cyan-bright); }
-  .tag-green { background: rgba(52,211,153,0.16); color: var(--green); }
-  .tag-amber { background: rgba(251,191,36,0.16); color: var(--amber); }
-  .tag-rose  { background: rgba(251,113,133,0.16); color: var(--rose); }
-  .tag-purp  { background: rgba(167,139,250,0.16); color: var(--purple); }
+  .row-title { font-size: 13.5px; font-weight: 700; color: var(--text); word-break: break-word; }
+  .row-sub { font-size: 12px; color: var(--muted); margin-top: 2px; line-height: 1.45; }
+  .tag { font-size: 11.5px; font-weight: 700; padding: 3px 9px; border-radius: 999px; white-space: nowrap; flex-shrink: 0; }
+  .tag-cyan  { background: var(--accent-soft); color: var(--accent); }
+  .tag-green { background: var(--green-soft); color: var(--green); }
+  .tag-amber { background: var(--amber-soft); color: var(--amber); }
+  .tag-rose  { background: var(--rose-soft); color: var(--rose); }
+  .tag-purp  { background: rgba(124, 58, 237, 0.14); color: var(--purple); }
 
-  .input-row { display: flex; gap: 7px; margin-top: 8px; align-items: center; }
+  .input-row { display: flex; gap: 8px; margin-top: 8px; align-items: center; }
   input, select, textarea {
-    background: rgba(5, 11, 22, 0.9); border: 1px solid rgba(56, 189, 248, 0.28);
-    border-radius: 11px; color: #f8fafc; padding: 9px 11px; font-size: 13.5px;
-    outline: none; width: 100%; font-family: inherit;
+    background: var(--panel-2); border: 1px solid var(--line);
+    border-radius: 10px; color: var(--text); padding: 8px 11px; font-size: 13.5px;
+    outline: none; width: 100%; transition: all 0.14s;
   }
-  input:focus, textarea:focus, select:focus { border-color: var(--cyan); box-shadow: 0 0 0 2px rgba(56,189,248,0.18); }
+  input:focus, textarea:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
   .btn-primary {
-    background: linear-gradient(135deg, #0284c7, #2563eb); color: #fff; border: none;
-    border-radius: 11px; padding: 9px 14px; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap;
+    background: var(--accent); color: #fff; border: 1px solid var(--accent);
+    border-radius: 10px; padding: 8px 14px; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap;
+    transition: all 0.14s;
   }
-  .btn-primary:active { transform: scale(0.96); }
+  .btn-primary:hover { filter: brightness(1.07); }
+  .btn-primary:active { transform: scale(0.97); }
   .btn-ghost {
-    background: rgba(15, 23, 42, 0.85); color: var(--cyan-bright); border: 1px solid var(--card-border);
-    border-radius: 9px; padding: 6px 10px; font-size: 11.5px; font-weight: 600; cursor: pointer; white-space: nowrap;
+    background: var(--panel); color: var(--text); border: 1px solid var(--line);
+    border-radius: 9px; padding: 6px 11px; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap;
+    transition: all 0.14s;
   }
+  .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
   .btn-ok {
-    background: rgba(6, 78, 59, 0.55); color: var(--green); border: 1px solid rgba(52,211,153,0.45);
-    border-radius: 9px; padding: 6px 10px; font-size: 11.5px; font-weight: 700; cursor: pointer; white-space: nowrap;
+    background: var(--green); color: #fff; border: 1px solid var(--green);
+    border-radius: 9px; padding: 6px 11px; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap;
   }
   .btn-danger {
-    background: rgba(136, 19, 55, 0.45); color: var(--rose); border: 1px solid rgba(251,113,133,0.45);
-    border-radius: 9px; padding: 6px 10px; font-size: 11.5px; font-weight: 700; cursor: pointer; white-space: nowrap;
+    background: var(--rose); color: #fff; border: 1px solid var(--rose);
+    border-radius: 9px; padding: 6px 11px; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap;
   }
 
-  .seg { display: inline-flex; background: rgba(5, 11, 22, 0.9); border: 1px solid var(--card-border); border-radius: 10px; padding: 2px; gap: 3px; }
-  .seg button { border: none; background: transparent; color: var(--muted); padding: 5px 10px; border-radius: 7px; font-size: 11.5px; font-weight: 700; cursor: pointer; }
-  .seg button.active { background: rgba(56,189,248,0.24); color: var(--cyan-bright); }
+  .seg { display: inline-flex; background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px; padding: 3px; gap: 3px; }
+  .seg button { border: none; background: transparent; color: var(--sub); padding: 5px 11px; border-radius: 7px; font-size: 12px; font-weight: 700; cursor: pointer; transition: all 0.14s; }
+  .seg button.active { background: var(--accent); color: #fff; }
 
   /* 40A Gauge + Washer layout */
-  .power-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
-  @media (min-width: 600px) { .power-grid { grid-template-columns: 1.05fr 1fr; } }
-  .gauge-box { background: rgba(7, 15, 31, 0.72); border: 1px solid rgba(56,189,248,0.18); border-radius: 14px; padding: 10px; text-align: center; }
+  .power-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+  @media (min-width: 640px) { .power-grid { grid-template-columns: 1.05fr 1fr; } }
+  .gauge-box { background: var(--panel-2); border: 1px solid var(--line); border-radius: 12px; padding: 12px; text-align: center; }
   .gauge-svg { width: 100%; max-width: 240px; height: auto; display: block; margin: 0 auto; }
-  .washer-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-top: 8px; }
+  .washer-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
   .w-step {
-    padding: 6px 4px; border-radius: 9px; text-align: center; font-size: 11px; font-weight: 700;
-    border: 1px solid rgba(148,163,184,0.2); background: rgba(15,23,42,0.65); color: var(--muted); cursor: pointer;
+    padding: 6px 4px; border-radius: 8px; text-align: center; font-size: 11.5px; font-weight: 700;
+    border: 1px solid var(--line); background: var(--panel); color: var(--sub); cursor: pointer;
   }
-  .w-step.active { border-color: var(--teal); color: var(--teal); background: rgba(20,184,166,0.18); }
+  .w-step.active { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
 
   /* Chart SVG */
-  .chart-wrap { background: rgba(5, 11, 22, 0.8); border: 1px solid rgba(56,189,248,0.16); border-radius: 14px; padding: 10px 8px 6px; overflow: hidden; }
-  .chart-legend { display: flex; gap: 14px; font-size: 11px; color: var(--muted); justify-content: flex-end; margin-bottom: 4px; flex-wrap: wrap; }
+  .chart-wrap { background: var(--panel-2); border: 1px solid var(--line); border-radius: 12px; padding: 12px 10px 8px; overflow: hidden; }
+  .chart-legend { display: flex; gap: 14px; font-size: 11.5px; color: var(--sub); justify-content: flex-end; margin-bottom: 4px; flex-wrap: wrap; }
   .leg-dot { display: inline-block; width: 16px; height: 3px; vertical-align: middle; margin-right: 5px; border-radius: 2px; }
 
   /* Floorplan SVG */
-  .fp-wrap { background: rgba(5, 11, 22, 0.85); border: 1px solid rgba(56,189,248,0.2); border-radius: 14px; padding: 10px; }
-  .fp-svg { width: 100%; height: auto; display: block; }
-  .fp-room { cursor: pointer; transition: opacity 0.15s; }
-  .fp-room:hover rect { stroke: #7dd3fc; stroke-width: 2.2; }
-  .fp-room.selected rect { stroke: #34d399; stroke-width: 2.5; fill: rgba(52,211,153,0.16); }
+  .fp-wrap { background: var(--panel-2); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+  .fp-svg { width: 100%; max-width: 560px; height: auto; display: block; margin: 0 auto; }
+  .fp-room { cursor: pointer; }
+  .fp-room:hover rect { stroke: var(--accent); stroke-width: 2.2; }
+  .fp-room.selected rect { stroke: var(--accent); stroke-width: 2.5; fill: var(--accent-soft); }
 
   /* Progress bar */
-  .pbar { width: 100%; height: 6px; border-radius: 99px; background: rgba(148,163,184,0.18); overflow: hidden; margin-top: 6px; }
-  .pbar > i { display: block; height: 100%; background: linear-gradient(90deg, var(--cyan), var(--teal)); border-radius: 99px; transition: width 0.25s; }
+  .pbar { width: 100%; height: 7px; border-radius: 99px; background: var(--line); overflow: hidden; margin-top: 6px; }
+  .pbar > i { display: block; height: 100%; background: var(--accent); border-radius: 99px; transition: width 0.25s; }
 
   /* Receipt thermal preview */
   .receipt-pre {
-    background: #f8fafc; color: #0f172a; font-family: "SF Mono", Menlo, Consolas, monospace;
-    font-size: 11.5px; line-height: 1.45; padding: 12px; border-radius: 10px;
-    white-space: pre-wrap; margin-top: 8px; max-height: 280px; overflow-y: auto; display: none;
+    background: var(--panel-2); color: var(--text); border: 1px solid var(--line);
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 12px; line-height: 1.5; padding: 12px; border-radius: 10px;
+    white-space: pre-wrap; margin-top: 10px; max-height: 280px; overflow-y: auto; display: none;
   }
 
-  .chat-box { max-height: 52vh; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding: 6px 2px 12px; }
-  .msg { max-width: 90%; padding: 10px 13px; border-radius: 14px; font-size: 13.5px; line-height: 1.55; white-space: pre-wrap; word-break: break-word; }
-  .msg.user { align-self: flex-end; background: linear-gradient(135deg, #0369a1, #1d4ed8); color: #fff; border-bottom-right-radius: 4px; }
-  .msg.bot  { align-self: flex-start; background: rgba(15, 29, 56, 0.92); border: 1px solid var(--card-border); color: #e2e8f0; border-bottom-left-radius: 4px; }
+  .chat-box { max-height: 54vh; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding: 6px 2px 12px; }
+  .msg { max-width: 88%; padding: 10px 13px; border-radius: 13px; font-size: 13.5px; line-height: 1.55; white-space: pre-wrap; word-break: break-word; }
+  .msg.user { align-self: flex-end; background: var(--accent); color: #fff; border-bottom-right-radius: 4px; }
+  .msg.bot  { align-self: flex-start; background: var(--panel-2); border: 1px solid var(--line); color: var(--text); border-bottom-left-radius: 4px; }
 
-  .iframe-wrap { width: 100%; height: 62vh; border-radius: 14px; overflow: hidden; border: 1px solid var(--card-border); background: #070f1f; }
-  .iframe-wrap iframe { width: 100%; height: 100%; border: none; }
+  .iframe-wrap { width: 100%; height: 72vh; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); background: var(--panel-2); }
+  .iframe-wrap iframe { width: 100%; height: 100%; border: none; display: block; }
 
   .bottom-nav {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
     padding: 7px 4px calc(7px + var(--safe-b));
-    background: rgba(5, 11, 22, 0.95); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
-    border-top: 1px solid var(--card-border);
+    background: var(--panel); border-top: 1px solid var(--line);
     display: grid; grid-template-columns: repeat(6, 1fr); gap: 2px;
+    box-shadow: 0 -2px 10px rgba(15, 23, 42, 0.05);
   }
   .nav-btn {
-    background: none; border: none; color: var(--muted); font-size: 10px; font-weight: 600;
-    display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 2px; cursor: pointer; border-radius: 10px;
+    background: none; border: none; color: var(--sub); font-size: 10.5px; font-weight: 700;
+    display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 5px 2px; cursor: pointer; border-radius: 10px;
   }
   .nav-btn .ico { font-size: 17px; line-height: 1; }
-  .nav-btn.active { color: var(--cyan-bright); background: rgba(56, 189, 248, 0.14); }
+  .nav-btn.active { color: var(--accent); background: var(--accent-soft); }
 
   .modal-bg {
-    position: fixed; inset: 0; background: rgba(2, 6, 23, 0.78); backdrop-filter: blur(8px);
+    position: fixed; inset: 0; background: rgba(15, 23, 42, 0.58); backdrop-filter: blur(4px);
     z-index: 80; display: none; align-items: center; justify-content: center; padding: 14px;
   }
   .modal-bg.open { display: flex; }
   .modal {
-    width: 100%; max-width: 440px; max-height: 88vh; overflow-y: auto;
-    background: #0a1428; border: 1px solid rgba(56, 189, 248, 0.35);
-    border-radius: 20px; padding: 16px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+    width: 100%; max-width: 460px; max-height: 88vh; overflow-y: auto;
+    background: var(--panel); border: 1px solid var(--line);
+    border-radius: 18px; padding: 18px 20px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.28);
   }
-  .modal h3 { font-size: 15px; color: var(--cyan-bright); margin-bottom: 10px; }
-  .field { margin-bottom: 10px; }
-  .field label { display: block; font-size: 11.5px; color: var(--muted); margin-bottom: 4px; }
+  .modal h3 { font-size: 15.5px; color: var(--text); font-weight: 800; margin-bottom: 12px; }
+  .field { margin-bottom: 11px; }
+  .field label { display: block; font-size: 12px; color: var(--sub); font-weight: 600; margin-bottom: 4px; }
   .toast {
-    position: fixed; top: calc(62px + var(--safe-t)); left: 50%; transform: translateX(-50%) translateY(-12px);
-    background: rgba(12, 74, 110, 0.96); border: 1px solid var(--cyan); color: #f8fafc;
-    padding: 8px 15px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
+    position: fixed; top: calc(64px + var(--safe-t)); left: 50%; transform: translateX(-50%) translateY(-12px);
+    background: var(--text); color: var(--panel);
+    padding: 8px 16px; border-radius: 999px; font-size: 12.5px; font-weight: 700;
     opacity: 0; pointer-events: none; transition: all 0.2s; z-index: 100; max-width: 92vw; text-align: center;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
   }
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-  .empty { font-size: 12px; color: var(--muted); padding: 10px 4px; text-align: center; }
-  .details-toggle { font-size: 11.5px; color: var(--cyan-bright); cursor: pointer; user-select: none; margin-top: 8px; display: inline-block; }
+  .empty { font-size: 12.5px; color: var(--muted); padding: 12px 4px; text-align: center; }
+  .details-toggle { font-size: 12px; color: var(--accent); font-weight: 600; cursor: pointer; user-select: none; margin-top: 8px; display: inline-block; }
 </style>
 </head>
 <body>
 
 <header class="topbar">
   <div class="brand">
-    <div class="arc"></div>
+    <div class="brand-logo">JVS</div>
     <div>
-      <div class="brand-title">J.A.R.V.I.S.</div>
-      <div class="brand-sub" id="subStatus">HOME COMMAND · 401</div>
+      <div class="brand-title">J.A.R.V.I.S. 智能中枢</div>
+      <div class="brand-sub" id="subStatus">401 室中枢 · 准备就绪</div>
     </div>
   </div>
   <div class="top-actions">
     <span class="pill" id="netPill">检测中…</span>
-    <button class="icon-btn" id="btnRefresh" title="刷新">⟳</button>
-    <button class="icon-btn" id="btnSettings" title="连接设置">⚙</button>
+    <button class="icon-btn" id="btnTheme" title="切换开灯/关灯模式">🌙</button>
+    <button class="icon-btn" id="btnRefresh" title="刷新数据">⟳</button>
+    <button class="icon-btn" id="btnSettings" title="连接设置">⚙ 设置</button>
   </div>
 </header>
+
+<nav class="top-nav" id="topNav">
+  <button class="tn-btn active" data-tab="hud" onclick="openTab('hud')">⚡ 总控</button>
+  <button class="tn-btn" data-tab="home" onclick="openTab('home')">🏠 家居与能耗</button>
+  <button class="tn-btn" data-tab="study" onclick="openTab('study')">📚 题库刷题 & 副驾</button>
+  <button class="tn-btn" data-tab="tools" onclick="openTab('tools')">🛠️ 打印与下载</button>
+  <button class="tn-btn" data-tab="life" onclick="openTab('life')">📦 生活与账单</button>
+  <button class="tn-btn" data-tab="ai" onclick="openTab('ai')">🤖 双核对话</button>
+</nav>
 
 <div class="toast" id="toast"></div>
 
@@ -289,13 +353,13 @@
       <div class="power-grid">
         <div class="gauge-box">
           <svg class="gauge-svg" viewBox="0 0 220 132" id="gauge40A">
-            <path d="M 24 114 A 86 86 0 0 1 196 114" fill="none" stroke="rgba(148,163,184,0.2)" stroke-width="14" stroke-linecap="round"/>
-            <path id="gaugeArc" d="M 24 114 A 86 86 0 0 1 196 114" fill="none" stroke="#34d399" stroke-width="14" stroke-linecap="round" stroke-dasharray="270" stroke-dashoffset="270"/>
-            <text id="gaugeAmpsTxt" x="110" y="84" text-anchor="middle" fill="#f8fafc" font-size="28" font-weight="800">0.0 A</text>
-            <text id="gaugeWattsTxt" x="110" y="104" text-anchor="middle" fill="#94a3b8" font-size="11">0 W / 4000 W</text>
-            <text x="22" y="128" fill="#64748b" font-size="10">0A</text>
-            <text x="110" y="20" text-anchor="middle" fill="#64748b" font-size="10">20A</text>
-            <text x="198" y="128" text-anchor="end" fill="#fb7185" font-size="10">40A</text>
+            <path d="M 24 114 A 86 86 0 0 1 196 114" fill="none" stroke="var(--line)" stroke-width="14" stroke-linecap="round"/>
+            <path id="gaugeArc" d="M 24 114 A 86 86 0 0 1 196 114" fill="none" stroke="var(--green)" stroke-width="14" stroke-linecap="round" stroke-dasharray="270" stroke-dashoffset="270"/>
+            <text id="gaugeAmpsTxt" x="110" y="84" text-anchor="middle" fill="var(--text)" font-size="28" font-weight="800">0.0 A</text>
+            <text id="gaugeWattsTxt" x="110" y="104" text-anchor="middle" fill="var(--muted)" font-size="11">0 W / 4000 W</text>
+            <text x="22" y="128" fill="var(--muted)" font-size="10">0A</text>
+            <text x="110" y="20" text-anchor="middle" fill="var(--muted)" font-size="10">20A</text>
+            <text x="198" y="128" text-anchor="end" fill="var(--rose)" font-size="10">40A</text>
           </svg>
           <div class="row-sub" id="hairDryerAdvice" style="margin-top:4px;">余量充足 · 可安心开吹风机</div>
         </div>
@@ -397,8 +461,8 @@
 
       <div class="chart-wrap">
         <div class="chart-legend">
-          <span><i class="leg-dot" style="background:repeating-linear-gradient(90deg,#38bdf8 0 5px,transparent 5px 8px);"></i>预测线（虚线）</span>
-          <span><i class="leg-dot" style="background:#34d399;"></i>实际线（实线）</span>
+          <span><i class="leg-dot" style="background:repeating-linear-gradient(90deg,var(--accent) 0 5px,transparent 5px 8px);"></i>预测线（虚线）</span>
+          <span><i class="leg-dot" style="background:var(--green);"></i>实际线（实线）</span>
         </div>
         <svg id="keiyoChartSvg" viewBox="0 0 600 220" style="width:100%;height:auto;display:block;"></svg>
       </div>
@@ -504,10 +568,10 @@
 
     <div class="card">
       <div class="card-hd">
-        <div class="card-title">🎓 M6 实时课堂副驾驶</div>
-        <div>
-          <button class="btn-ghost" onclick="loadLectureFrame()">刷新界面</button>
-          <button class="btn-ghost" onclick="openLectureExternal()">新窗口开</button>
+        <div class="card-title">🎓 实时课堂副驾驶</div>
+        <div style="display:flex;gap:6px;">
+          <button class="btn-ghost" onclick="loadLectureFrame()">刷新</button>
+          <button class="btn-ghost" onclick="openLectureExternal()">新窗口打开</button>
         </div>
       </div>
       <div class="iframe-wrap">
@@ -572,7 +636,7 @@
         <input id="docScanCaption" placeholder="补充备注（可选，如 国民年金缴费单）" style="flex:1;min-width:140px;" />
         <button class="btn-primary" id="btnDocScan" onclick="runDocScan()">AI 识别</button>
       </div>
-      <div id="docScanResult" style="display:none;margin-top:10px;background:rgba(5,11,22,0.8);border:1px solid var(--card-border);border-radius:12px;padding:10px;">
+      <div id="docScanResult" style="display:none;margin-top:10px;background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:12px;">
         <div class="row-title" style="margin-bottom:6px;">识别结果核对（可修改后入库）</div>
         <div class="input-row" style="flex-wrap:wrap;">
           <input id="scTitle" placeholder="事项标题 / 商户" style="flex:1;min-width:150px;" />
@@ -840,7 +904,7 @@ function renderPowerAndWasher(p) {
   const arcLen = 270;
   const arc = document.getElementById('gaugeArc');
   arc.setAttribute('stroke-dashoffset', String((arcLen * (1 - ratio)).toFixed(1)));
-  arc.setAttribute('stroke', p.level === 'danger' ? '#fb7185' : (p.level === 'warn' ? '#fbbf24' : '#34d399'));
+  arc.setAttribute('stroke', p.level === 'danger' ? 'var(--rose)' : (p.level === 'warn' ? 'var(--amber)' : 'var(--green)'));
   document.getElementById('gaugeAmpsTxt').textContent = `${curA.toFixed(1)} A`;
   document.getElementById('gaugeWattsTxt').textContent = `${Math.round(p.totalWatts || 0)} W / ${maxA * 100} W`;
   document.getElementById('powerSourceMeta').textContent = p.source === 'smart_meter_b_route'
@@ -877,17 +941,17 @@ function renderFloorplan(fp) {
     const hasTemp = r.temp !== null && r.temp !== undefined;
     const hasMotion = (r.nightlights || []).some((n) => n.lastMotion && (Date.now() - new Date(n.lastMotion).getTime() < 15 * 60000));
     const onCount = (r.controls || []).filter((c) => c.state === 'on' || c.state === 'heat' || c.state === 'cool').length;
-    const fill = isSel ? 'rgba(52,211,153,0.16)' : (onCount > 0 ? 'rgba(56,189,248,0.14)' : 'rgba(15,23,42,0.78)');
-    const stroke = isSel ? '#34d399' : (onCount > 0 ? '#38bdf8' : 'rgba(148,163,184,0.38)');
+    const fill = isSel ? 'var(--accent-soft)' : (onCount > 0 ? 'var(--green-soft)' : 'var(--panel)');
+    const stroke = isSel ? 'var(--accent)' : (onCount > 0 ? 'var(--green)' : 'var(--line)');
     const cy = r.y + r.h / 2;
     return `<g class="fp-room ${isSel ? 'selected' : ''}" onclick="selectRoom('${esc(r.id)}')">
-      <rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="10" fill="${fill}" stroke="${stroke}" stroke-width="${isSel ? 2.4 : 1.3}"/>
-      <text x="${r.x + 10}" y="${r.y + 18}" fill="#e2e8f0" font-size="11.5" font-weight="700">${esc(r.name)}</text>
-      ${hasTemp ? `<text x="${r.x + r.w / 2}" y="${cy + 6}" text-anchor="middle" fill="#7dd3fc" font-size="15" font-weight="800">${esc(r.temp)}°C</text>` : ''}
-      ${r.hum ? `<text x="${r.x + r.w / 2}" y="${cy + 22}" text-anchor="middle" fill="#2dd4bf" font-size="10.5">💧 ${esc(r.hum)}%</text>` : ''}
-      ${hasMotion ? `<circle cx="${r.x + r.w - 14}" cy="${r.y + 14}" r="4.5" fill="#fbbf24"><animate attributeName="opacity" values="1;0.3;1" dur="1.6s" repeatCount="indefinite"/></circle>` : ''}
-      ${(r.nightlights && r.nightlights.length) ? `<text x="${r.x + 10}" y="${r.y + r.h - 8}" fill="#fbbf24" font-size="9.5">🌙×${r.nightlights.length}</text>` : ''}
-      ${(r.controls && r.controls.length) ? `<text x="${r.x + r.w - 8}" y="${r.y + r.h - 8}" text-anchor="end" fill="#34d399" font-size="9.5">💡${onCount}/${r.controls.length}</text>` : ''}
+      <rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="10" fill="${fill}" stroke="${stroke}" stroke-width="${isSel ? 2.4 : 1.4}"/>
+      <text x="${r.x + 10}" y="${r.y + 18}" fill="var(--text)" font-size="11.5" font-weight="700">${esc(r.name)}</text>
+      ${hasTemp ? `<text x="${r.x + r.w / 2}" y="${cy + 6}" text-anchor="middle" fill="var(--accent)" font-size="15" font-weight="800">${esc(r.temp)}°C</text>` : ''}
+      ${r.hum ? `<text x="${r.x + r.w / 2}" y="${cy + 22}" text-anchor="middle" fill="var(--teal)" font-size="10.5">💧 ${esc(r.hum)}%</text>` : ''}
+      ${hasMotion ? `<circle cx="${r.x + r.w - 14}" cy="${r.y + 14}" r="4.5" fill="var(--amber)"><animate attributeName="opacity" values="1;0.3;1" dur="1.6s" repeatCount="indefinite"/></circle>` : ''}
+      ${(r.nightlights && r.nightlights.length) ? `<text x="${r.x + 10}" y="${r.y + r.h - 8}" fill="var(--amber)" font-size="9.5">🌙×${r.nightlights.length}</text>` : ''}
+      ${(r.controls && r.controls.length) ? `<text x="${r.x + r.w - 8}" y="${r.y + r.h - 8}" text-anchor="end" fill="var(--green)" font-size="9.5">💡${onCount}/${r.controls.length}</text>` : ''}
     </g>`;
   }).join('');
   renderRoomDrawer(fp);
@@ -988,9 +1052,9 @@ function renderKeiyoChart(en) {
   for (let g = 0; g <= 4; g++) {
     const val = (maxV / 4) * g;
     const y = yAt(val);
-    gridHtml += `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="rgba(148,163,184,0.14)" stroke-width="1"/>`;
+    gridHtml += `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="var(--line)" stroke-width="1"/>`;
     const lbl = energyView.metric === 'yen' ? ('¥' + Math.round(val)) : val.toFixed(0);
-    gridHtml += `<text x="${padL - 6}" y="${(y + 3.5).toFixed(1)}" text-anchor="end" fill="#94a3b8" font-size="10">${lbl}</text>`;
+    gridHtml += `<text x="${padL - 6}" y="${(y + 3.5).toFixed(1)}" text-anchor="end" fill="var(--muted)" font-size="10">${lbl}</text>`;
   }
 
   // X labels
@@ -998,11 +1062,11 @@ function renderKeiyoChart(en) {
   let xLblHtml = '';
   rows.forEach((r, i) => {
     if (i % stepX === 0 || i === rows.length - 1) {
-      xLblHtml += `<text x="${xAt(i).toFixed(1)}" y="${H - 8}" text-anchor="middle" fill="#94a3b8" font-size="10">${esc(r.label)}</text>`;
+      xLblHtml += `<text x="${xAt(i).toFixed(1)}" y="${H - 8}" text-anchor="middle" fill="var(--muted)" font-size="10">${esc(r.label)}</text>`;
     }
   });
 
-  // Predicted polyline (dashed cyan) + soft area
+  // Predicted polyline (dashed accent) + soft area
   const predPts = predVals.map((v, i) => `${xAt(i).toFixed(1)},${yAt(v).toFixed(1)}`).join(' ');
   const predArea = `${padL},${padT + ch} ${predPts} ${xAt(rows.length - 1).toFixed(1)},${padT + ch}`;
 
@@ -1015,24 +1079,24 @@ function renderKeiyoChart(en) {
     const x = xAt(i).toFixed(1), y = yAt(v).toFixed(1);
     actPath += (penDown ? ` L ${x} ${y}` : ` M ${x} ${y}`);
     penDown = true;
-    actDots += `<circle cx="${x}" cy="${y}" r="3.6" fill="#34d399" stroke="#050b16" stroke-width="1.2"><title>${esc(rows[i].label)} 实际: ${v} ${unit}</title></circle>`;
+    actDots += `<circle cx="${x}" cy="${y}" r="3.8" fill="var(--green)" stroke="var(--panel)" stroke-width="1.4"><title>${esc(rows[i].label)} 实际: ${v} ${unit}</title></circle>`;
   });
 
   const predEnd = predVals[predVals.length - 1] ?? 0;
-  const endTag = `<text x="${W - padR - 2}" y="${Math.max(padT + 10, yAt(predEnd) - 6).toFixed(1)}" text-anchor="end" fill="#7dd3fc" font-size="10.5" font-weight="700">预测 ${energyView.metric === 'yen' ? ('¥' + Math.round(predEnd)) : (predEnd + ' ' + block.unit)}</text>`;
+  const endTag = `<text x="${W - padR - 2}" y="${Math.max(padT + 10, yAt(predEnd) - 6).toFixed(1)}" text-anchor="end" fill="var(--accent)" font-size="10.5" font-weight="700">预测 ${energyView.metric === 'yen' ? ('¥' + Math.round(predEnd)) : (predEnd + ' ' + block.unit)}</text>`;
 
   document.getElementById('keiyoChartSvg').innerHTML = `
     <defs>
       <linearGradient id="predGrad" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.24"/>
-        <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.01"/>
+        <stop offset="0%" stop-color="#2563eb" stop-opacity="0.18"/>
+        <stop offset="100%" stop-color="#2563eb" stop-opacity="0.01"/>
       </linearGradient>
     </defs>
     ${gridHtml}
     ${xLblHtml}
     <polygon points="${predArea}" fill="url(#predGrad)"/>
-    <polyline points="${predPts}" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-dasharray="6 4"/>
-    ${actPath ? `<path d="${actPath}" fill="none" stroke="#34d399" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>` : ''}
+    <polyline points="${predPts}" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-dasharray="6 4"/>
+    ${actPath ? `<path d="${actPath}" fill="none" stroke="var(--green)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>` : ''}
     ${actDots}
     ${endTag}
   `;
@@ -1093,14 +1157,14 @@ async function saveEnergyTariff() {
 function renderOverview(d) {
   lastOverview = d;
   document.getElementById('lastSync').textContent = '同步于 ' + new Date().toLocaleTimeString('zh-CN', { hour12: false });
-  document.getElementById('subStatus').textContent = `${d.system.hostname || 'MAC MINI'} · COMMAND ONLINE`;
+  document.getElementById('subStatus').textContent = `${d.system.hostname || 'Mac mini'} · 在线运行中`;
 
   const q5 = d.system.agyQuota && d.system.agyQuota['gemini-5h'];
   const qw = d.system.agyQuota && d.system.agyQuota['gemini-weekly'];
   const enPred = d.energy ? d.energy.combinedMonthPredYen : 0;
   document.getElementById('coreStats').innerHTML = `
     <div class="stat"><div class="stat-k">Mac mini 中枢</div><div class="stat-v" style="color:var(--green)">ONLINE</div><div class="stat-s">运行 ${fmtUptime(d.system.uptimeSec)} · 剩 ${d.system.freeMemGb}GB</div></div>
-    <div class="stat"><div class="stat-k">Windows 主机</div><div class="stat-v" style="color:${d.system.windowsAlive ? 'var(--cyan-bright)' : 'var(--amber)'}">${d.system.windowsAlive ? '在线' : '离线'}</div><div class="stat-s">${d.system.telegramPollingActive ? 'Mac 已接管 Bot' : '热备待命中'}</div></div>
+    <div class="stat"><div class="stat-k">Windows 主机</div><div class="stat-v" style="color:${d.system.windowsAlive ? 'var(--accent)' : 'var(--amber)'}">${d.system.windowsAlive ? '在线' : '离线'}</div><div class="stat-s">${d.system.telegramPollingActive ? 'Mac 已接管 Bot' : '热备待命中'}</div></div>
     <div class="stat"><div class="stat-k">AI 剩余额度</div><div class="stat-v">${q5 ? q5.lastPct + '%' : '--'}</div><div class="stat-s">周剩余 ${qw ? qw.lastPct + '%' : '--'}</div></div>
     <div class="stat"><div class="stat-k">京葉ガス本月预估</div><div class="stat-v" style="color:var(--amber)">¥${Number(enPred || 0).toLocaleString()}</div><div class="stat-s">40A 电力 + 燃气</div></div>
   `;
@@ -1486,9 +1550,30 @@ async function initConnection() {
   if (!cfg.token) { openSettings(); return; }
   await refreshAll();
 }
+function getTheme() {
+  return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+}
+function applyTheme(theme) {
+  const dark = theme === 'dark';
+  if (dark) document.documentElement.setAttribute('data-theme', 'dark');
+  else document.documentElement.removeAttribute('data-theme');
+  try { localStorage.setItem('jarvis_theme_v1', dark ? 'dark' : 'light'); } catch {}
+  const btn = document.getElementById('btnTheme');
+  if (btn) btn.textContent = dark ? '☀️' : '🌙';
+  const meta = document.getElementById('metaThemeColor');
+  if (meta) meta.setAttribute('content', dark ? '#0b1120' : '#2563eb');
+  const f = document.getElementById('lectureFrame');
+  if (f && f.contentWindow) {
+    try { f.contentWindow.postMessage({ type: 'jarvis-theme', theme: dark ? 'dark' : 'light' }, '*'); } catch {}
+  }
+}
+function toggleTheme() {
+  applyTheme(getTheme() === 'dark' ? 'light' : 'dark');
+}
+
 function openTab(name) {
   document.querySelectorAll('.tab-pane').forEach((p) => p.classList.remove('active'));
-  document.querySelectorAll('.nav-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === name));
+  document.querySelectorAll('.nav-btn, .tn-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === name));
   const target = document.getElementById('tab-' + name);
   if (target) target.classList.add('active');
   if (name === 'study') loadLectureFrame();
@@ -1498,7 +1583,10 @@ function loadLectureFrame() {
   const f = document.getElementById('lectureFrame');
   const cfg = getCfg();
   if (!activeBase) return;
-  const u = activeBase + '/lecture/' + (cfg.token ? ('?token=' + encodeURIComponent(cfg.token)) : '');
+  const qp = new URLSearchParams();
+  if (cfg.token) qp.set('token', cfg.token);
+  qp.set('theme', getTheme());
+  const u = activeBase + '/lecture/?' + qp.toString();
   if (f.src !== u) f.src = u;
 }
 function openLectureExternal() {
@@ -1591,9 +1679,11 @@ async function sendChat() {
   finally { btn.disabled = false; }
 }
 
+document.getElementById('btnTheme').onclick = toggleTheme;
 document.getElementById('btnRefresh').onclick = refreshAll;
 document.getElementById('btnSettings').onclick = openSettings;
 document.getElementById('enDate').value = new Date().toISOString().slice(0, 10);
+applyTheme(localStorage.getItem('jarvis_theme_v1') || 'light');
 applyUrlBootstrap();
 initConnection();
 </script>
