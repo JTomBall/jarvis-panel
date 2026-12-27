@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="J.A.R.V.I.S." />
+<meta name="theme-color" content="#050B16" />
+<link rel="manifest" href="./manifest.json" />
+<title>J.A.R.V.I.S. · Home Command</title>
+<style>
+  :root {
+    --bg: #050b16;
+    --bg2: #0a1426;
+    --card: rgba(13, 25, 48, 0.78);
+    --card-border: rgba(56, 189, 248, 0.22);
+    --cyan: #38bdf8;
+    --cyan-bright: #7dd3fc;
+    --teal: #2dd4bf;
+    --purple: #a78bfa;
+    --amber: #fbbf24;
+    --rose: #fb7185;
+    --green: #34d399;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --safe-b: env(safe-area-inset-bottom, 0px);
+    --safe-t: env(safe-area-inset-top, 0px);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    height: 100%;
+    background: radial-gradient(circle at 18% 0%, #0e2447 0%, #050b16 55%, #030712 100%);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Microsoft YaHei", sans-serif;
+    overflow-x: hidden;
+  }
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    padding: calc(12px + var(--safe-t)) 16px 12px;
+    background: rgba(5, 11, 22, 0.88);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border-bottom: 1px solid var(--card-border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .arc {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #e0f2fe 0%, #38bdf8 35%, rgba(56,189,248,0.12) 70%);
+    border: 2px solid var(--cyan);
+    box-shadow: 0 0 18px rgba(56, 189, 248, 0.65), inset 0 0 10px rgba(255,255,255,0.7);
+    position: relative;
+    flex-shrink: 0;
+  }
+  .arc::after {
+    content: "";
+    position: absolute;
+    inset: 4px;
+    border-radius: 50%;
+    border: 1px dashed rgba(224,242,254,0.85);
+    animation: spin 12s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .brand-title { font-size: 16px; font-weight: 800; letter-spacing: 1.5px; color: #f8fafc; }
+  .brand-sub { font-size: 11px; color: var(--cyan-bright); opacity: 0.9; margin-top: 1px; }
+  .top-actions { display: flex; align-items: center; gap: 8px; }
+  .pill {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 5px 10px;
+    border-radius: 999px;
+    border: 1px solid rgba(148,163,184,0.28);
+    background: rgba(15, 23, 42, 0.8);
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .pill.lan { color: var(--green); border-color: rgba(52,211,153,0.45); background: rgba(6,78,59,0.35); }
+  .pill.ts  { color: var(--cyan-bright); border-color: rgba(56,189,248,0.45); background: rgba(12,74,110,0.4); }
+  .pill.err { color: var(--rose); border-color: rgba(251,113,133,0.45); background: rgba(136,19,55,0.35); }
+  .icon-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    border: 1px solid var(--card-border);
+    background: rgba(15, 23, 42, 0.8);
+    color: var(--cyan-bright);
+    font-size: 16px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .icon-btn:active { transform: scale(0.94); }
+
+  main {
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 14px 14px calc(86px + var(--safe-b));
+  }
+  .tab-pane { display: none; animation: fadeIn 0.18s ease; }
+  .tab-pane.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 18px;
+    padding: 14px;
+    margin-bottom: 12px;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.32);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+  .card-hd {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .card-title {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    color: var(--cyan-bright);
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .card-meta { font-size: 11px; color: var(--muted); }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 9px;
+  }
+  @media (min-width: 600px) { .stats-grid { grid-template-columns: repeat(4, 1fr); } }
+  .stat {
+    background: rgba(7, 15, 31, 0.72);
+    border: 1px solid rgba(56, 189, 248, 0.16);
+    border-radius: 13px;
+    padding: 10px 12px;
+  }
+  .stat-k { font-size: 11px; color: var(--muted); }
+  .stat-v { font-size: 18px; font-weight: 800; color: #f8fafc; margin-top: 3px; }
+  .stat-s { font-size: 11px; color: var(--teal); margin-top: 2px; }
+
+  .btn-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 9px;
+  }
+  @media (min-width: 600px) { .btn-grid { grid-template-columns: repeat(4, 1fr); } }
+  .cmd-btn {
+    border: 1px solid rgba(56, 189, 248, 0.25);
+    background: linear-gradient(145deg, rgba(14, 34, 66, 0.9), rgba(8, 19, 39, 0.95));
+    color: #f1f5f9;
+    border-radius: 14px;
+    padding: 12px 10px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    text-align: left;
+    transition: border-color 0.15s, transform 0.1s;
+  }
+  .cmd-btn:active { transform: scale(0.96); border-color: var(--cyan); }
+  .cmd-btn .em { font-size: 20px; }
+  .cmd-btn .sub { font-size: 11px; color: var(--muted); font-weight: 400; }
+  .cmd-btn.warn { border-color: rgba(251, 191, 36, 0.38); }
+  .cmd-btn.ok   { border-color: rgba(52, 211, 153, 0.42); }
+  .cmd-btn.purp { border-color: rgba(167, 139, 250, 0.38); }
+
+  .row-list { display: flex; flex-direction: column; gap: 8px; }
+  .row-item {
+    background: rgba(7, 15, 31, 0.65);
+    border: 1px solid rgba(148, 163, 184, 0.14);
+    border-radius: 12px;
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .row-main { min-width: 0; flex: 1; }
+  .row-title { font-size: 13.5px; font-weight: 600; color: #f8fafc; word-break: break-word; }
+  .row-sub { font-size: 11.5px; color: var(--muted); margin-top: 3px; line-height: 1.4; }
+  .tag {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 8px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .tag-cyan { background: rgba(56,189,248,0.16); color: var(--cyan-bright); }
+  .tag-green { background: rgba(52,211,153,0.16); color: var(--green); }
+  .tag-amber { background: rgba(251,191,36,0.16); color: var(--amber); }
+  .tag-rose  { background: rgba(251,113,133,0.16); color: var(--rose); }
+  .tag-purp  { background: rgba(167,139,250,0.16); color: var(--purple); }
+
+  .input-row { display: flex; gap: 8px; margin-top: 8px; }
+  input, select, textarea {
+    background: rgba(5, 11, 22, 0.9);
+    border: 1px solid rgba(56, 189, 248, 0.28);
+    border-radius: 11px;
+    color: #f8fafc;
+    padding: 10px 12px;
+    font-size: 14px;
+    outline: none;
+    width: 100%;
+    font-family: inherit;
+  }
+  input:focus, textarea:focus, select:focus { border-color: var(--cyan); box-shadow: 0 0 0 2px rgba(56,189,248,0.18); }
+  .btn-primary {
+    background: linear-gradient(135deg, #0284c7, #2563eb);
+    color: #fff;
+    border: none;
+    border-radius: 11px;
+    padding: 10px 16px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .btn-primary:active { transform: scale(0.96); }
+  .btn-ghost {
+    background: rgba(15, 23, 42, 0.85);
+    color: var(--cyan-bright);
+    border: 1px solid var(--card-border);
+    border-radius: 10px;
+    padding: 7px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .chat-box {
+    max-height: 52vh;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 6px 2px 12px;
+  }
+  .msg {
+    max-width: 90%;
+    padding: 10px 13px;
+    border-radius: 14px;
+    font-size: 13.5px;
+    line-height: 1.55;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .msg.user { align-self: flex-end; background: linear-gradient(135deg, #0369a1, #1d4ed8); color: #fff; border-bottom-right-radius: 4px; }
+  .msg.bot  { align-self: flex-start; background: rgba(15, 29, 56, 0.92); border: 1px solid var(--card-border); color: #e2e8f0; border-bottom-left-radius: 4px; }
+
+  .seg {
+    display: inline-flex;
+    background: rgba(5, 11, 22, 0.9);
+    border: 1px solid var(--card-border);
+    border-radius: 11px;
+    padding: 3px;
+    gap: 4px;
+  }
+  .seg button {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .seg button.active { background: rgba(56,189,248,0.22); color: var(--cyan-bright); }
+
+  .iframe-wrap {
+    width: 100%;
+    height: 68vh;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid var(--card-border);
+    background: #070f1f;
+  }
+  .iframe-wrap iframe { width: 100%; height: 100%; border: none; }
+
+  .bottom-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 50;
+    padding: 8px 6px calc(8px + var(--safe-b));
+    background: rgba(5, 11, 22, 0.94);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-top: 1px solid var(--card-border);
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 2px;
+  }
+  .nav-btn {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-size: 10.5px;
+    font-weight: 600;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    padding: 4px 2px;
+    cursor: pointer;
+    border-radius: 10px;
+  }
+  .nav-btn .ico { font-size: 18px; line-height: 1; }
+  .nav-btn.active { color: var(--cyan-bright); background: rgba(56, 189, 248, 0.12); }
+
+  .modal-bg {
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 6, 23, 0.78);
+    backdrop-filter: blur(8px);
+    z-index: 80;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .modal-bg.open { display: flex; }
+  .modal {
+    width: 100%;
+    max-width: 440px;
+    background: #0a1428;
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    border-radius: 20px;
+    padding: 18px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+  }
+  .modal h3 { font-size: 16px; color: var(--cyan-bright); margin-bottom: 12px; }
+  .field { margin-bottom: 11px; }
+  .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
+  .toast {
+    position: fixed;
+    top: calc(64px + var(--safe-t));
+    left: 50%;
+    transform: translateX(-50%) translateY(-12px);
+    background: rgba(12, 74, 110, 0.96);
+    border: 1px solid var(--cyan);
+    color: #f8fafc;
+    padding: 9px 16px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.2s;
+    z-index: 100;
+    max-width: 92vw;
+    text-align: center;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .empty { font-size: 12.5px; color: var(--muted); padding: 10px 4px; text-align: center; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="arc"></div>
+    <div>
+      <div class="brand-title">J.A.R.V.I.S.</div>
+      <div class="brand-sub" id="subStatus">HOME COMMAND · STANDBY</div>
+    </div>
+  </div>
+  <div class="top-actions">
+    <span class="pill" id="netPill">检测中…</span>
+    <button class="icon-btn" id="btnRefresh" title="刷新">⟳</button>
+    <button class="icon-btn" id="btnSettings" title="连接设置">⚙</button>
+  </div>
+</header>
+
+<div class="toast" id="toast"></div>
+
+<main>
+  <!-- 1. HUD 总控 -->
+  <section class="tab-pane active" id="tab-hud">
+    <div class="card">
+      <div class="card-hd">
+        <div class="card-title">⚡ 核心态势</div>
+        <div class="card-meta" id="lastSync">未同步</div>
+      </div>
+      <div class="stats-grid" id="coreStats">
+        <div class="stat"><div class="stat-k">Mac mini 中枢</div><div class="stat-v">--</div><div class="stat-s">等待连接</div></div>
+        <div class="stat"><div class="stat-k">Windows 主机</div><div class="stat-v">--</div><div class="stat-s">--</div></div>
+        <div class="stat"><div class="stat-k">AI 剩余额度</div><div class="stat-v">--</div><div class="stat-s">--</div></div>
+        <div class="stat"><div class="stat-k">课堂副驾驶</div><div class="stat-v">--</div><div class="stat-s">--</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-hd">
+        <div class="card-title">🎛️ 一键指令矩阵</div>
+        <div class="card-meta">内外网直达</div>
+      </div>
+      <div class="btn-grid">
+        <button class="cmd-btn ok" onclick="runWol()"><span class="em">⚡</span><span>远程开台式机</span><span class="sub">/wol 魔术包</span></button>
+        <button class="cmd-btn" onclick="runPcPower('sleep')"><span class="em">😴</span><span>台式机休眠</span><span class="sub">远程省电</span></button>
+        <button class="cmd-btn warn" onclick="runHairGuard()"><span class="em">💨</span><span>40A 吹发护闸</span><span class="sub">防跳闸模式</span></button>
+        <button class="cmd-btn purp" onclick="runScene('leave_home')"><span class="em">🚪</span><span>离家模式</span><span class="sub">播电车+雨云</span></button>
+        <button class="cmd-btn" onclick="quickAction('restart_sunshine')"><span class="em">🖥️</span><span>重启 Sunshine</span><span class="sub">修复串流卡顿</span></button>
+        <button class="cmd-btn" onclick="quickAction('refresh_parcels')"><span class="em">📦</span><span>刷全部快递</span><span class="sub">黑猫/佐川/邮局</span></button>
+        <button class="cmd-btn" onclick="syncClipRead()"><span class="em">📋</span><span>取 Mac 剪贴板</span><span class="sub">跨端秒复制</span></button>
+        <button class="cmd-btn" onclick="openTab('lecture')"><span class="em">🎓</span><span>打开课堂副驾</span><span class="sub">M6 MLX 实时听课</span></button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-hd">
+        <div class="card-title">🌡️ 全屋环境实况</div>
+        <div class="card-meta" id="haCount">--</div>
+      </div>
+      <div class="stats-grid" id="hudClimate"><div class="empty">连接中枢后显示实时温湿度</div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-hd">
+        <div class="card-title">🔊 让小爱音箱开口说话</div>
+        <div class="card-meta">HA 局域网直控</div>
+      </div>
+      <div class="input-row">
+        <input id="xiaoaiInput" placeholder="输入想让小爱播报的话…" />
+        <button class="btn-primary" onclick="sendXiaoAi()">播报</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. 家居 -->
+  <section class="tab-pane" id="tab-home">
+    <div class="card">
+      <div class="card-hd">
+        <div class="card-title">🌙 4 颗小米夜灯 2 · 移动与光照</div>
+        <div class="card-meta">Xiaomi Home</div>
+      </div>
+      <div class="row-list" id="nightlightList"><div class="empty">暂无数据</div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-hd">
+        <div class="card-title">💡 可控设备开关</div>
+        <div class="card-meta">点击切换</div>
+      </div>
+      <div class="row-list" id="haControls"><div class="empty">连接 HA 开关/灯光/风扇后自动出现</div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-hd">
+        <div class="card-title">🎬 直达 Mac mini 服务</div>
+        <div class="card-meta">局域网 / Tailscale</div>
+      </div>
+      <div class="btn-grid" id="serviceLinks"></div>
+    </div>
+  </section>
+
+  <!-- 3. 课堂副驾驶 -->
+  <section class="tab-pane" id="tab-lecture">
+    <div class="card">
+      <div class="card-hd">
+        <div class="card-title">🎓 M6 日语课堂实时副驾驶</div>
+        <div>
+          <button class="btn-ghost" onclick="loadLectureFrame()">刷新界面</button>
+          <button class="btn-ghost" onclick="openLectureExternal()">新窗口开</button>
+        </div>
+      </div>
+      <div class="row-sub" style="margin-bottom:10px;" id="lectureHint">
+        通过中枢统一入口 <code>/lecture/</code> 反代直连；在教室用 iPhone 开麦录音请使用 <b>Tailscale HTTPS</b> 域名。
+      </div>
+      <div class="iframe-wrap">
+        <iframe id="lectureFrame" allow="microphone" src="about:blank"></iframe>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. 生活 -->
+  <section class="tab-pane" id="tab-life">
+    <div class="card">
+      <div class="card-hd">
+        <div class="card-title">📦 在途快递</div>
+        <button class="btn-ghost" onclick="quickAction('refresh_parcels')">立即刷新</button>
+      </div>
+      <div class="row-list" id="parcelList"><div class="empty">无待收快递</div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-hd">
+        <div class="card-title">📅 近 7 日 iCloud 日程 & 提醒</div>
+        <div class="card-meta" id="calCount">--</div>
+      </div>
+      <div class="row-list" id="calList"><div class="empty">暂无日程</div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-hd">
+        <div class="card-title">💳 SMBC × MUFG 双账本</div>
+        <div class="card-meta" id="ledgerMonth">--</div>
+      </div>
+      <div class="stats-grid" id="ledgerTotals" style="margin-bottom:10px;"></div>
+      <div class="input-row" style="flex-wrap:wrap;">
+        <select id="lgBank" style="width:92px;"><option value="mufg">MUFG</option><option value="smbc">SMBC</option></select>
+        <input id="lgAmount" type="number" placeholder="金额(円)" style="width:110px;" />
+        <input id="lgMerchant" placeholder="商户 / 备注" style="flex:1;min-width:120px;" />
+        <button class="btn-primary" onclick="addQuickLedger()">记账</button>
+      </div>
+      <div class="row-list" id="ledgerList" style="margin-top:10px;"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-hd">
+        <div class="card-title">🌋 日本生活雷达（雨云 / 电车 / 地震）</div>
+      </div>
+      <div class="row-list" id="jpLifeList"></div>
+    </div>
+  </section>
+
+  <!-- 5. 金融 & 健康 -->
+  <section class="tab-pane" id="tab-fin">
+    <div class="card">
+      <div class="card-hd">
+        <div class="card-title">🩺 健康体征守护</div>
+        <div class="card-meta">Apple Watch / 本地隐私</div>
+      </div>
+      <div class="row-list" id="healthBox"><div class="empty">暂未同步体征</div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-hd">
+        <div class="card-title">📈 持仓 / 锁盈哨兵 / 自选盯盘</div>
+      </div>
+      <div class="row-list" id="financeList"><div class="empty">暂无持仓或盯盘标的</div></div>
+    </div>
+  </section>
+
+  <!-- 6. 双核 AI 对话 -->
+  <section class="tab-pane" id="tab-ai">
+    <div class="card">
+      <div class="card-hd">
+        <div class="card-title">🤖 双核 AI 终端</div>
+        <div class="seg">
+          <button id="aiFishBtn" class="active" onclick="setAiMode('fish')">🐟 大肥鱼</button>
+          <button id="aiHakiBtn" onclick="setAiMode('hakimi')">🐱 哈基米</button>
+        </div>
+      </div>
+      <div class="chat-box" id="chatBox">
+        <div class="msg bot">J.A.R.V.I.S. 双核通信链路就绪。可随时切换「🐟 大肥鱼（日常快答）」或「🐱 哈基米（Mac mini 首席参谋）」。</div>
+      </div>
+      <div class="input-row">
+        <input id="chatInput" placeholder="输入指令或问题…" onkeydown="if(event.key==='Enter')sendChat()" />
+        <button class="btn-primary" id="chatSendBtn" onclick="sendChat()">发送</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<nav class="bottom-nav">
+  <button class="nav-btn active" data-tab="hud" onclick="openTab('hud')"><span class="ico">⚡</span><span>总控</span></button>
+  <button class="nav-btn" data-tab="home" onclick="openTab('home')"><span class="ico">🏠</span><span>家居</span></button>
+  <button class="nav-btn" data-tab="lecture" onclick="openTab('lecture')"><span class="ico">🎓</span><span>副驾</span></button>
+  <button class="nav-btn" data-tab="life" onclick="openTab('life')"><span class="ico">📦</span><span>生活</span></button>
+  <button class="nav-btn" data-tab="fin" onclick="openTab('fin')"><span class="ico">📈</span><span>健康金融</span></button>
+  <button class="nav-btn" data-tab="ai" onclick="openTab('ai')"><span class="ico">🤖</span><span>对话</span></button>
+</nav>
+
+<!-- Settings Modal (all stored locally in browser localStorage; zero secrets in repo) -->
+<div class="modal-bg" id="settingsModal">
+  <div class="modal">
+    <h3>⚙ J.A.R.V.I.S. 中枢连接配置</h3>
+    <div class="field">
+      <label>外网 / Tailscale HTTPS 地址（推荐，教室开麦必须 HTTPS）</label>
+      <input id="cfgRemote" placeholder="https://your-macmini.tailxxxx.ts.net" />
+    </div>
+    <div class="field">
+      <label>局域网内网地址（在家自动优先 1ms 直连）</label>
+      <input id="cfgLan" placeholder="http://192.168.1.x:18790" />
+    </div>
+    <div class="field">
+      <label>私有 apiToken（仅保存在本机浏览器 localStorage）</label>
+      <input id="cfgToken" type="password" placeholder="输入 Mac mini hub-config.json 中的 apiToken" />
+    </div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px;">
+      <button class="btn-ghost" onclick="closeSettings()">取消</button>
+      <button class="btn-primary" onclick="saveSettings()">保存并重连</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const STORE_KEY = 'jarvis_hub_cfg_v1';
+let activeBase = '';
+let activeMode = '';
+let aiMode = 'fish';
+let lastOverview = null;
+
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+}
+
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => el.classList.remove('show'), 2600);
+}
+
+function getCfg() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(STORE_KEY) || '{}');
+    return {
+      remote: (raw.remote || '').replace(/\/+$/, ''),
+      lan: (raw.lan || '').replace(/\/+$/, ''),
+      token: (raw.token || '').trim(),
+    };
+  } catch {
+    return { remote: '', lan: '', token: '' };
+  }
+}
+
+function applyUrlBootstrap() {
+  // Optional one-tap bootstrap via URL hash: #remote=...&lan=...&token=... (hash never hits server logs)
+  if (!location.hash || location.hash.length < 3) return;
+  const sp = new URLSearchParams(location.hash.slice(1));
+  const cur = getCfg();
+  let changed = false;
+  if (sp.get('remote')) { cur.remote = sp.get('remote').replace(/\/+$/, ''); changed = true; }
+  if (sp.get('lan')) { cur.lan = sp.get('lan').replace(/\/+$/, ''); changed = true; }
+  if (sp.get('token')) { cur.token = sp.get('token').trim(); changed = true; }
+  if (changed) {
+    localStorage.setItem(STORE_KEY, JSON.stringify(cur));
+    history.replaceState(null, '', location.pathname + location.search);
+    showToast('已自动导入中枢连接配置 ✅');
+  }
+}
+
+function openSettings() {
+  const c = getCfg();
+  document.getElementById('cfgRemote').value = c.remote;
+  document.getElementById('cfgLan').value = c.lan;
+  document.getElementById('cfgToken').value = c.token;
+  document.getElementById('settingsModal').classList.add('open');
+}
+function closeSettings() {
+  document.getElementById('settingsModal').classList.remove('open');
+}
+function saveSettings() {
+  const next = {
+    remote: document.getElementById('cfgRemote').value.trim().replace(/\/+$/, ''),
+    lan: document.getElementById('cfgLan').value.trim().replace(/\/+$/, ''),
+    token: document.getElementById('cfgToken').value.trim(),
+  };
+  localStorage.setItem(STORE_KEY, JSON.stringify(next));
+  closeSettings();
+  activeBase = '';
+  initConnection();
+}
+
+async function probeEndpoint(base, timeoutMs) {
+  if (!base) return false;
+  try {
+    const r = await fetch(base + '/api/health', { signal: AbortSignal.timeout(timeoutMs) });
+    if (!r.ok) return false;
+    const j = await r.json();
+    return Boolean(j && j.ok);
+  } catch {
+    return false;
+  }
+}
+
+async function resolveBaseUrl() {
+  const cfg = getCfg();
+  const isHostedOnHub = location.hostname !== 'jtomball.github.io' && !location.hostname.endsWith('github.io') && location.protocol.startsWith('http');
+  if (isHostedOnHub) {
+    const ok = await probeEndpoint(location.origin, 2500);
+    if (ok) {
+      activeBase = location.origin;
+      activeMode = location.hostname.endsWith('.ts.net') || location.hostname.startsWith('100.') ? 'ts' : 'lan';
+      return activeBase;
+    }
+  }
+  // When opened on HTTPS GitHub Pages, prefer HTTPS remote first to avoid mixed-content block, or try LAN if HTTP
+  const candidates = location.protocol === 'https:'
+    ? [{ url: cfg.remote, mode: 'ts' }, { url: cfg.lan, mode: 'lan' }]
+    : [{ url: cfg.lan, mode: 'lan' }, { url: cfg.remote, mode: 'ts' }];
+
+  for (const c of candidates) {
+    if (!c.url) continue;
+    if (await probeEndpoint(c.url, c.mode === 'lan' ? 1400 : 3500)) {
+      activeBase = c.url;
+      activeMode = c.mode;
+      return activeBase;
+    }
+  }
+  activeBase = cfg.remote || cfg.lan || '';
+  activeMode = 'err';
+  return activeBase;
+}
+
+async function apiFetch(path, opts = {}) {
+  const cfg = getCfg();
+  if (!activeBase) await resolveBaseUrl();
+  if (!activeBase) throw new Error('请先点击右上角 ⚙ 填写中枢地址和 Token');
+  const headers = { ...(opts.headers || {}) };
+  if (cfg.token) headers['Authorization'] = 'Bearer ' + cfg.token;
+  if (opts.body && !headers['Content-Type']) headers['Content-Type'] = 'application/json';
+  const r = await fetch(activeBase + path, { ...opts, headers, signal: AbortSignal.timeout(opts.timeoutMs || 20000) });
+  const j = await r.json().catch(() => ({ ok: false, error: 'HTTP ' + r.status }));
+  if (r.status === 401) {
+    showToast('鉴权失败，请检查右上角 ⚙ apiToken');
+    openSettings();
+  }
+  return j;
+}
+
+function updateNetPill() {
+  const pill = document.getElementById('netPill');
+  if (activeMode === 'lan') { pill.className = 'pill lan'; pill.textContent = '● LAN 局域网'; }
+  else if (activeMode === 'ts') { pill.className = 'pill ts'; pill.textContent = '● TAILSCALE'; }
+  else { pill.className = 'pill err'; pill.textContent = '● 未连接'; }
+}
+
+function fmtUptime(sec) {
+  sec = Number(sec || 0);
+  const h = Math.floor(sec / 3600);
+  const m = Math.floor((sec % 3600) / 60);
+  return h > 0 ? `${h}h ${m}m` : `${m}m`;
+}
+
+function renderOverview(d) {
+  lastOverview = d;
+  document.getElementById('lastSync').textContent = '同步于 ' + new Date().toLocaleTimeString('zh-CN', { hour12: false });
+  document.getElementById('subStatus').textContent = `${d.system.hostname || 'MAC MINI'} · COMMAND ONLINE`;
+
+  const q5 = d.system.agyQuota && d.system.agyQuota['gemini-5h'];
+  const qw = d.system.agyQuota && d.system.agyQuota['gemini-weekly'];
+  const lec = d.system.lectureCopilot || {};
+  document.getElementById('coreStats').innerHTML = `
+    <div class="stat">
+      <div class="stat-k">Mac mini 中枢</div>
+      <div class="stat-v" style="color:var(--green)">ONLINE</div>
+      <div class="stat-s">运行 ${fmtUptime(d.system.uptimeSec)} · 剩 ${d.system.freeMemGb}GB</div>
+    </div>
+    <div class="stat">
+      <div class="stat-k">Windows 主机</div>
+      <div class="stat-v" style="color:${d.system.windowsAlive ? 'var(--cyan-bright)' : 'var(--amber)'}">${d.system.windowsAlive ? '在线' : '离线'}</div>
+      <div class="stat-s">${d.system.telegramPollingActive ? 'Mac 已接管 Bot' : '热备待命中'}</div>
+    </div>
+    <div class="stat">
+      <div class="stat-k">AI 剩余额度</div>
+      <div class="stat-v">${q5 ? q5.lastPct + '%' : '--'}</div>
+      <div class="stat-s">周剩余 ${qw ? qw.lastPct + '%' : '--'}</div>
+    </div>
+    <div class="stat">
+      <div class="stat-k">课堂副驾驶</div>
+      <div class="stat-v" style="color:${lec.ok && lec.asr && lec.asr.ready ? 'var(--teal)' : 'var(--amber)'}">${lec.ok ? '就绪' : '离线'}</div>
+      <div class="stat-s">${lec.asr && lec.asr.ready ? 'MLX GPU 热载' : '待机'}</div>
+    </div>
+  `;
+
+  // Climate
+  const ha = d.home || {};
+  document.getElementById('haCount').textContent = ha.ok ? `HA 在线 · ${ha.totalEntities} 实体` : 'HA 未连接';
+  const temps = (ha.climateSensors || []).filter((x) => x.kind === 'temperature');
+  const hums = (ha.climateSensors || []).filter((x) => x.kind === 'humidity');
+  if (temps.length) {
+    document.getElementById('hudClimate').innerHTML = temps.map((t, idx) => {
+      const h = hums[idx];
+      return `<div class="stat">
+        <div class="stat-k">${esc(t.name.replace(/温度|温湿度/g, '').trim() || ('房间 ' + (idx + 1)))}</div>
+        <div class="stat-v">${esc(t.state)}°C</div>
+        <div class="stat-s">${h ? ('湿度 ' + esc(h.state) + '%') : ''}</div>
+      </div>`;
+    }).join('');
+  } else {
+    document.getElementById('hudClimate').innerHTML = '<div class="empty">暂无温湿度传感器读数</div>';
+  }
+
+  // Nightlights
+  const nls = ha.nightlights || [];
+  document.getElementById('nightlightList').innerHTML = nls.length ? nls.map((n) => {
+    const mot = n.lastMotion ? new Date(n.lastMotion).toLocaleTimeString('zh-CN', { hour12: false }) : '--';
+    return `<div class="row-item">
+      <div class="row-main">
+        <div class="row-title">${esc(n.name)}</div>
+        <div class="row-sub">最近移动：${esc(mot)} · 光照：${esc(n.lux || '--')} lx</div>
+      </div>
+      <span class="tag tag-green">🔋 ${esc(n.battery || '--')}%</span>
+    </div>`;
+  }).join('') : '<div class="empty">未检测到小米夜灯</div>';
+
+  // HA Controls
+  const ctrls = ha.controls || [];
+  document.getElementById('haControls').innerHTML = ctrls.length ? ctrls.map((c) => {
+    const isOn = c.state === 'on' || c.state === 'heat' || c.state === 'cool';
+    return `<div class="row-item">
+      <div class="row-main">
+        <div class="row-title">${esc(c.name)}</div>
+        <div class="row-sub">${esc(c.entityId)}${c.temp !== null ? (' · ' + c.temp + '°C') : ''}</div>
+      </div>
+      <button class="btn-ghost" style="border-color:${isOn ? 'var(--green)' : 'var(--card-border)'};color:${isOn ? 'var(--green)' : 'var(--muted)'}" onclick="toggleHa('${esc(c.domain)}','${esc(c.entityId)}')">${isOn ? '● 已开启' : '○ 已关闭'}</button>
+    </div>`;
+  }).join('') : '<div class="empty">后续接上 SwitchBot / Tapo / 灯泡后将自动出现在这里</div>';
+
+  // Service shortcuts (derived dynamically from activeBase hostname — zero hardcoded IPs)
+  let hostIp = location.hostname;
+  try { hostIp = new URL(activeBase).hostname || hostIp; } catch {}
+  document.getElementById('serviceLinks').innerHTML = `
+    <a class="cmd-btn" style="text-decoration:none;" href="http://${hostIp}:8123" target="_blank"><span class="em">🏡</span><span>Home Assistant</span><span class="sub">:${8123}</span></a>
+    <a class="cmd-btn" style="text-decoration:none;" href="http://${hostIp}:8096" target="_blank"><span class="em">🎬</span><span>Jellyfin 影音库</span><span class="sub">:${8096}</span></a>
+    <a class="cmd-btn" style="text-decoration:none;" href="http://${hostIp}:5244" target="_blank"><span class="em">☁️</span><span>OpenList 网盘</span><span class="sub">:${5244}</span></a>
+    <a class="cmd-btn" style="text-decoration:none;" href="${esc(activeBase)}/lecture/" target="_blank"><span class="em">🎓</span><span>课堂副驾驶</span><span class="sub">/lecture/</span></a>
+  `;
+
+  // Parcels
+  const ps = d.parcels || [];
+  document.getElementById('parcelList').innerHTML = ps.length ? ps.map((p) => `
+    <div class="row-item">
+      <div class="row-main">
+        <div class="row-title">${esc(p.item)}</div>
+        <div class="row-sub">${esc(p.carrier.toUpperCase())} ${esc(p.trackingNo)} · ${esc(p.statusText || p.status)}</div>
+      </div>
+      <span class="tag ${p.status === 'delivered' ? 'tag-green' : 'tag-amber'}">${esc(p.etaDate || p.status)}</span>
+    </div>
+  `).join('') : '<div class="empty">当前没有在途快递</div>';
+
+  // Calendar + Reminders
+  const cals = d.calendar || [];
+  const rems = d.reminders || [];
+  document.getElementById('calCount').textContent = `${cals.length} 日程 · ${rems.length} 提醒`;
+  const mergedCal = [
+    ...cals.map((c) => {
+      const dt = new Date(c.start);
+      const t = isNaN(dt) ? c.start : dt.toLocaleString('zh-CN', { month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit', hour12:false });
+      return `<div class="row-item"><div class="row-main"><div class="row-title">${esc(c.subject)}</div><div class="row-sub">${esc(c.location || 'iCloud 日历')}</div></div><span class="tag tag-cyan">${esc(t)}</span></div>`;
+    }),
+    ...rems.map((r) => {
+      const t = new Date(r.at).toLocaleString('zh-CN', { month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit', hour12:false });
+      return `<div class="row-item"><div class="row-main"><div class="row-title">⏰ ${esc(r.label)}</div><div class="row-sub">本地提醒</div></div><span class="tag tag-purp">${esc(t)}</span></div>`;
+    }),
+  ];
+  document.getElementById('calList').innerHTML = mergedCal.length ? mergedCal.join('') : '<div class="empty">近 7 天暂无日程或提醒</div>';
+
+  // Ledger
+  const lg = d.ledger || {};
+  const mt = lg.monthTotals || { mufg: 0, smbc: 0, total: 0 };
+  document.getElementById('ledgerMonth').textContent = lg.month || '--';
+  document.getElementById('ledgerTotals').innerHTML = `
+    <div class="stat"><div class="stat-k">MUFG 本月支出</div><div class="stat-v">¥${Number(mt.mufg||0).toLocaleString()}</div></div>
+    <div class="stat"><div class="stat-k">SMBC 本月支出</div><div class="stat-v">¥${Number(mt.smbc||0).toLocaleString()}</div></div>
+  `;
+  document.getElementById('ledgerList').innerHTML = (lg.recent || []).map((e) => `
+    <div class="row-item">
+      <div class="row-main">
+        <div class="row-title">${esc(e.merchant)}</div>
+        <div class="row-sub">${esc(e.at)} · ${esc((e.bank||'').toUpperCase())} · ${esc(e.category||'')}</div>
+      </div>
+      <span class="tag ${e.dir < 0 ? 'tag-rose' : 'tag-green'}">${e.dir < 0 ? '-' : '+'}¥${Number(e.amount||0).toLocaleString()}</span>
+    </div>
+  `).join('') || '<div class="empty">暂无账目</div>';
+
+  // JP Life
+  const jp = d.jpLife || {};
+  document.getElementById('jpLifeList').innerHTML = `
+    <div class="row-item"><div class="row-main"><div class="row-title">🌧️ 降雨雷达</div><div class="row-sub">${esc(jp.rain || '暂无雨云告警')}</div></div></div>
+    <div class="row-item"><div class="row-main"><div class="row-title">🚃 关东电车</div><div class="row-sub">${esc(jp.train || '运行正常')}</div></div></div>
+    <div class="row-item"><div class="row-main"><div class="row-title">🌋 地震监测</div><div class="row-sub">${esc(jp.quake || 'P2P 地震实时监听中')}</div></div></div>
+  `;
+
+  // Health
+  const h = d.health || {};
+  document.getElementById('healthBox').innerHTML = `
+    <div class="row-item"><div class="row-main"><div class="row-title">最新体征摘要</div><div class="row-sub">${esc(h.summary || '尚未收到 Apple Watch / 快捷指令推送')}</div></div></div>
+  `;
+
+  // Finance
+  const fin = d.finance || {};
+  const finRows = [];
+  for (const p of (fin.positions || [])) {
+    finRows.push(`<div class="row-item"><div class="row-main"><div class="row-title">💼 ${esc(p.name || p.symbol || JSON.stringify(p))}</div><div class="row-sub">数量 ${esc(p.qty || p.shares || '--')} · 均价 ${esc(p.avgPrice || p.cost || '--')}</div></div><span class="tag tag-cyan">${esc(p.symbol || '持仓')}</span></div>`);
+  }
+  for (const g of (fin.guards || [])) {
+    finRows.push(`<div class="row-item"><div class="row-main"><div class="row-title">🛡️ 哨兵 ${esc(g.symbol || g.name || '')}</div><div class="row-sub">${esc(g.rule || g.mode || '监控中')}</div></div><span class="tag tag-amber">GUARD</span></div>`);
+  }
+  for (const w of (fin.watches || [])) {
+    finRows.push(`<div class="row-item"><div class="row-main"><div class="row-title">👀 盯盘 ${esc(w.name || w.symbol || w)}</div><div class="row-sub">实时盯梢</div></div><span class="tag tag-purp">WATCH</span></div>`);
+  }
+  document.getElementById('financeList').innerHTML = finRows.length ? finRows.join('') : '<div class="empty">当前无持仓/盯盘条目</div>';
+}
+
+async function refreshAll() {
+  try {
+    const d = await apiFetch('/api/jarvis/overview');
+    if (d && d.ok) renderOverview(d);
+    else showToast('刷新失败：' + (d && d.error || '未知错误'));
+  } catch (e) {
+    showToast(e.message || '连接中枢失败');
+  }
+}
+
+async function initConnection() {
+  await resolveBaseUrl();
+  updateNetPill();
+  const cfg = getCfg();
+  if (!cfg.token) {
+    openSettings();
+    return;
+  }
+  await refreshAll();
+}
+
+function openTab(name) {
+  document.querySelectorAll('.tab-pane').forEach((p) => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === name));
+  const target = document.getElementById('tab-' + name);
+  if (target) target.classList.add('active');
+  if (name === 'lecture') loadLectureFrame();
+}
+
+function loadLectureFrame() {
+  const f = document.getElementById('lectureFrame');
+  const cfg = getCfg();
+  if (!activeBase) return;
+  const u = activeBase + '/lecture/' + (cfg.token ? ('?token=' + encodeURIComponent(cfg.token)) : '');
+  if (f.src !== u) f.src = u;
+}
+function openLectureExternal() {
+  const cfg = getCfg();
+  if (!activeBase) return showToast('请先配置连接');
+  window.open(activeBase + '/lecture/' + (cfg.token ? ('?token=' + encodeURIComponent(cfg.token)) : ''), '_blank');
+}
+
+async function runWol() {
+  showToast('正在向 ASUS 台式机发送 WOL 魔术包…');
+  const r = await apiFetch('/api/wol', { method: 'POST', body: JSON.stringify({}) });
+  showToast(r.ok ? '⚡ WOL 魔术包已发送！' : ('发送失败：' + r.error));
+}
+async function runPcPower(action) {
+  showToast('正在发送台式机指令…');
+  const r = await apiFetch('/api/pc/power', { method: 'POST', body: JSON.stringify({ action }) });
+  showToast(r.ok ? '✅ 指令已执行' : ('执行失败：' + (r.error || '台式机可能已离线')));
+}
+async function runHairGuard() {
+  const r = await apiFetch('/api/hair', { method: 'POST', body: JSON.stringify({ enable: true }) });
+  showToast(r.ok ? '💨 40A 吹发护闸已触发！' : ('触发失败：' + r.error));
+}
+async function runScene(scene) {
+  const r = await apiFetch('/api/scene', { method: 'POST', body: JSON.stringify({ scene }) });
+  showToast(r.ok ? ('✅ 场景已触发：' + scene) : ('失败：' + r.error));
+}
+async function quickAction(action) {
+  showToast('执行中…');
+  const r = await apiFetch('/api/jarvis/quick', { method: 'POST', body: JSON.stringify({ action }) });
+  showToast(r.ok ? '✅ 执行完成' : ('失败：' + (r.error || '')));
+  if (action === 'refresh_parcels') setTimeout(refreshAll, 1500);
+}
+async function toggleHa(domain, entityId) {
+  const r = await apiFetch('/api/jarvis/ha-call', {
+    method: 'POST',
+    body: JSON.stringify({ domain, service: 'toggle', data: { entity_id: entityId } }),
+  });
+  showToast(r.ok ? '✅ 已切换设备状态' : ('切换失败：' + (r.error || '')));
+  setTimeout(refreshAll, 800);
+}
+async function sendXiaoAi() {
+  const inp = document.getElementById('xiaoaiInput');
+  const text = inp.value.trim();
+  if (!text) return;
+  inp.value = '';
+  const r = await apiFetch('/api/jarvis/quick', { method: 'POST', body: JSON.stringify({ action: 'xiaoai_say', text }) });
+  showToast(r.ok ? '🔊 小爱已开始播报！' : ('播报失败：' + (r.error || '')));
+}
+async function syncClipRead() {
+  const r = await apiFetch('/api/clip');
+  if (r.ok && r.text) {
+    try { await navigator.clipboard.writeText(r.text); showToast('📋 已复制 Mac 剪贴板：' + r.text.slice(0, 24)); }
+    catch { prompt('Mac 剪贴板内容：', r.text); }
+  } else {
+    showToast('剪贴板为空或读取失败');
+  }
+}
+async function addQuickLedger() {
+  const bank = document.getElementById('lgBank').value;
+  const amount = Number(document.getElementById('lgAmount').value);
+  const merchant = document.getElementById('lgMerchant').value.trim();
+  if (!amount || amount <= 0 || !merchant) return showToast('请填金额和商户');
+  const r = await apiFetch('/api/jarvis/quick', {
+    method: 'POST',
+    body: JSON.stringify({ action: 'add_ledger', bank, amount, merchant, dir: -1 }),
+  });
+  if (r.ok) {
+    document.getElementById('lgAmount').value = '';
+    document.getElementById('lgMerchant').value = '';
+    showToast('💳 记账成功！');
+    refreshAll();
+  } else {
+    showToast('记账失败：' + (r.error || ''));
+  }
+}
+
+function setAiMode(m) {
+  aiMode = m;
+  document.getElementById('aiFishBtn').classList.toggle('active', m === 'fish');
+  document.getElementById('aiHakiBtn').classList.toggle('active', m === 'hakimi');
+}
+function appendMsg(role, text) {
+  const box = document.getElementById('chatBox');
+  const div = document.createElement('div');
+  div.className = 'msg ' + role;
+  div.textContent = text;
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+  return div;
+}
+async function sendChat() {
+  const inp = document.getElementById('chatInput');
+  const btn = document.getElementById('chatSendBtn');
+  const text = inp.value.trim();
+  if (!text) return;
+  inp.value = '';
+  appendMsg('user', text);
+  const holder = appendMsg('bot', aiMode === 'hakimi' ? '🐱 哈基米思考中…' : '🐟 大肥鱼思考中…');
+  btn.disabled = true;
+  try {
+    const endpoint = aiMode === 'hakimi' ? '/api/agy' : '/api/ask';
+    const r = await apiFetch(endpoint, { method: 'POST', body: JSON.stringify({ text, includeContext: true }), timeoutMs: 120000 });
+    holder.textContent = r.ok ? (r.reply || r.text || '（空回复）') : ('错误：' + (r.error || '请求失败'));
+  } catch (e) {
+    holder.textContent = '请求失败：' + (e.message || e);
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+document.getElementById('btnRefresh').onclick = refreshAll;
+document.getElementById('btnSettings').onclick = openSettings;
+applyUrlBootstrap();
+initConnection();
+</script>
+</body>
+</html>
