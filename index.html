@@ -781,16 +781,18 @@ function renderOverview(d) {
     </div>
   `;
 
-  // Climate
+  // Climate (grouped accurately by deviceKey)
   const ha = d.home || {};
   document.getElementById('haCount').textContent = ha.ok ? `HA 在线 · ${ha.totalEntities} 实体` : 'HA 未连接';
   const temps = (ha.climateSensors || []).filter((x) => x.kind === 'temperature');
   const hums = (ha.climateSensors || []).filter((x) => x.kind === 'humidity');
+  const humByKey = new Map(hums.map((h) => [h.deviceKey || h.name, h]));
   if (temps.length) {
     document.getElementById('hudClimate').innerHTML = temps.map((t, idx) => {
-      const h = hums[idx];
+      const h = humByKey.get(t.deviceKey || t.name) || hums[idx];
+      const label = (t.name || '').replace(/温度|相对湿度|湿度/g, '').trim() || ('房间 ' + (idx + 1));
       return `<div class="stat">
-        <div class="stat-k">${esc(t.name.replace(/温度|温湿度/g, '').trim() || ('房间 ' + (idx + 1)))}</div>
+        <div class="stat-k">${esc(label)}</div>
         <div class="stat-v">${esc(t.state)}°C</div>
         <div class="stat-s">${h ? ('湿度 ' + esc(h.state) + '%') : ''}</div>
       </div>`;
