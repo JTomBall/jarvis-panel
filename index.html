@@ -338,10 +338,11 @@
       </div>
       <div class="stats-grid" id="coreStats">
         <div class="stat"><div class="stat-k">Mac mini / Windows</div><div class="stat-v">--</div><div class="stat-s">等待连接</div></div>
-        <div class="stat"><div class="stat-k">🐱 哈基米额度</div><div class="stat-v">--</div><div class="stat-s">--</div></div>
-        <div class="stat"><div class="stat-k">🐟 大肥鱼 / DSH 余额</div><div class="stat-v">--</div><div class="stat-s">--</div></div>
+        <div class="stat"><div class="stat-k">📈 证券今日收益 / 浮盈</div><div class="stat-v">--</div><div class="stat-s">--</div></div>
+        <div class="stat"><div class="stat-k">🐱 哈基米 / 🐟 大肥鱼</div><div class="stat-v">--</div><div class="stat-s">--</div></div>
         <div class="stat"><div class="stat-k">京葉ガス本月预估</div><div class="stat-v">--</div><div class="stat-s">--</div></div>
       </div>
+      <div id="hudFinanceStrip" style="margin-top:10px;display:none;"></div>
     </div>
 
     <!-- 40A Live Power Gauge + TCL Washer Card -->
@@ -1168,6 +1169,21 @@ function formatDeepSeekSummary(ds) {
   return { text, sub, color, low: Boolean(ds.isLow || !ds.isAvailable) };
 }
 
+function fmtSignedMoney(val, cur = 'JPY') {
+  const n = Number(val);
+  if (!Number.isFinite(n)) return '--';
+  const sym = cur === 'USD' ? '$' : (cur === 'CNY' ? '¥' : '¥');
+  const sign = n > 0 ? '+' : (n < 0 ? '-' : '');
+  return `${sign}${sym}${Math.abs(Math.round(n)).toLocaleString()}`;
+}
+
+async function refreshMarketNow() {
+  showToast('📈 正在拉取最新证券行情…');
+  const r = await apiFetch('/api/jarvis/quick', { method: 'POST', body: JSON.stringify({ action: 'refresh_market' }) });
+  if (r && r.ok) { showToast('📈 行情与收益已更新'); refreshAll(); }
+  else showToast('刷新行情失败');
+}
+
 function renderOverview(d) {
   lastOverview = d;
   document.getElementById('lastSync').textContent = '同步于 ' + new Date().toLocaleTimeString('zh-CN', { hour12: false });
@@ -1178,16 +1194,23 @@ function renderOverview(d) {
   const dsInfo = formatDeepSeekSummary(d.sentinel && d.sentinel.deepSeek);
   const topUpUrl = (d.sentinel && d.sentinel.deepSeekTopUpUrl) || 'https://platform.deepseek.com/top_up';
   const enPred = d.energy ? d.energy.combinedMonthPredYen : 0;
+
+  const finSum = d.finance && d.finance.summary;
+  const dayPnl = finSum ? Number(finSum.dayPnl || 0) : null;
+  const unPnl = finSum ? Number(finSum.unrealizedPnl || 0) : null;
+  const unPct = finSum && finSum.unrealizedPct !== null ? Number(finSum.unrealizedPct) : null;
+  const finCur = (finSum && finSum.currency) || 'JPY';
+  const dayColor = dayPnl == null ? 'var(--muted)' : (dayPnl > 0 ? 'var(--green)' : (dayPnl < 0 ? 'var(--rose)' : 'var(--text)'));
+  const unColor = unPnl == null ? 'var(--muted)' : (unPnl > 0 ? 'var(--green)' : (unPnl < 0 ? 'var(--rose)' : 'var(--text)'));
+
   document.getElementById('coreStats').innerHTML = `
     <div class="stat">
-      <div class="stat-k">Mac mini / Windows</div>
-      <div class="stat-v" style="color:var(--green)">在线 <span style="font-size:12px;font-weight:700;color:${d.system.windowsAlive ? 'var(--accent)' : 'var(--amber)'}">· PC ${d.system.windowsAlive ? '在线' : '离线'}</span></div>
-      <div class="stat-s">运行 ${fmtUptime(d.system.uptimeSec)} · 剩 ${d.system.freeMemGb}GB</div>
-    </div>
-    <div class="stat">
-      <div class="stat-k">🐱 哈基米额度</div>
-      <div class="stat-v">${q5 ? q5.lastPct + '%' : '--'}</div>
-      <div class="stat-s">周剩余 ${qw ? qw.lastPct + '%' : '--'}</div>
+      <div class="stat-k" style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
+        <span>📈 证券今日收益</span>
+        <button class="btn-ghost" style="padding:1px 6px;font-size:10.5px;" onclick="refreshMarketNow()">⟳</button>
+      </div>
+      <div class="stat-v" style="color:${dayColor}">${finSum ? esc(fmtSignedMoney(dayPnl, finCur)) : '--'}</div>
+      <div class="stat-s" style="color:${unColor};font-weight:700;">总浮盈 ${finSum ? esc(fmtSignedMoney(unPnl, finCur)) : '--'}${unPct !== null ? ` (${unPct >= 0 ? '+' : ''}${unPct.toFixed(2)}%)` : ''}</div>
     </div>
     <div class="stat">
       <div class="stat-k" style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
@@ -1195,7 +1218,12 @@ function renderOverview(d) {
         <a href="${esc(topUpUrl)}" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:none;font-weight:700;font-size:11px;">💳 充值 ↗</a>
       </div>
       <div class="stat-v" style="color:${dsInfo.color}">${esc(dsInfo.text)}</div>
-      <div class="stat-s">${esc(dsInfo.sub)}</div>
+      <div class="stat-s">🐱 哈基米 ${q5 ? q5.lastPct + '%' : '--'} · 周 ${qw ? qw.lastPct + '%' : '--'}</div>
+    </div>
+    <div class="stat">
+      <div class="stat-k">Mac mini / Windows</div>
+      <div class="stat-v" style="color:var(--green)">在线 <span style="font-size:12px;font-weight:700;color:${d.system.windowsAlive ? 'var(--accent)' : 'var(--amber)'}">· PC ${d.system.windowsAlive ? '在线' : '离线'}</span></div>
+      <div class="stat-s">运行 ${fmtUptime(d.system.uptimeSec)} · 剩 ${d.system.freeMemGb}GB</div>
     </div>
     <div class="stat">
       <div class="stat-k">京葉ガス本月预估</div>
@@ -1203,6 +1231,30 @@ function renderOverview(d) {
       <div class="stat-s">40A 电力 + 燃气</div>
     </div>
   `;
+
+  // Compact live position strip right under core stats
+  const hudFinEl = document.getElementById('hudFinanceStrip');
+  const posList = (d.finance && d.finance.positions) || [];
+  if (posList.length) {
+    hudFinEl.style.display = 'block';
+    hudFinEl.innerHTML = posList.map((p) => {
+      const pDayCol = p.dayPnl > 0 ? 'var(--green)' : (p.dayPnl < 0 ? 'var(--rose)' : 'var(--sub)');
+      const pUnCol = p.unrealizedPnl > 0 ? 'var(--green)' : (p.unrealizedPnl < 0 ? 'var(--rose)' : 'var(--sub)');
+      const chg = Number.isFinite(Number(p.changePct)) ? `${p.changePct >= 0 ? '+' : ''}${Number(p.changePct).toFixed(2)}%` : '';
+      return `<div class="row-item">
+        <div class="row-main">
+          <div class="row-title">💼 ${esc(p.name)} <span style="font-weight:500;color:var(--muted);font-size:12px;">(${esc(p.symbol)} · ${esc(p.qty)}${esc(p.unit || '')}${p.marketPhaseLabel ? ' · ' + esc(p.marketPhaseLabel) : ''})</span></div>
+          <div class="row-sub">现价 ¥${Number(p.livePrice || 0).toLocaleString()} ${chg ? '(' + chg + ')' : ''} · 成本 ¥${Number(p.avgCost || 0).toLocaleString()} · 市值 ¥${Number(p.marketValue || 0).toLocaleString()}</div>
+        </div>
+        <div style="text-align:right;flex-shrink:0;">
+          <div style="font-size:13px;font-weight:800;color:${pDayCol};">今日 ${esc(fmtSignedMoney(p.dayPnl, p.currency))}</div>
+          <div style="font-size:11.5px;font-weight:700;color:${pUnCol};">浮盈 ${esc(fmtSignedMoney(p.unrealizedPnl, p.currency))} (${p.unrealizedPct >= 0 ? '+' : ''}${Number(p.unrealizedPct || 0).toFixed(2)}%)</div>
+        </div>
+      </div>`;
+    }).join('');
+  } else {
+    hudFinEl.style.display = 'none';
+  }
 
   // 40A Power & Washer
   renderPowerAndWasher(d.power);
@@ -1319,9 +1371,16 @@ function renderOverview(d) {
   document.getElementById('healthBox').innerHTML = `<div class="row-item"><div class="row-main"><div class="row-title">🩺 体征摘要</div><div class="row-sub">${esc(h.summary || '尚未收到 Apple Watch / 快捷指令推送')}</div></div></div>`;
   const fin = d.finance || {};
   const finRows = [];
-  for (const p of (fin.positions || [])) finRows.push(`<div class="row-item"><div class="row-main"><div class="row-title">💼 ${esc(p.name || p.symbol)}</div><div class="row-sub">数量 ${esc(p.qty || p.shares || '--')} · 均价 ${esc(p.avgPrice || p.cost || '--')}</div></div><span class="tag tag-cyan">${esc(p.symbol || '持仓')}</span></div>`);
-  for (const g of (fin.guards || [])) finRows.push(`<div class="row-item"><div class="row-main"><div class="row-title">🛡️ 哨兵 ${esc(g.symbol || g.name || '')}</div><div class="row-sub">${esc(g.rule || g.mode || '监控中')}</div></div><span class="tag tag-amber">GUARD</span></div>`);
-  for (const w of (fin.watches || [])) finRows.push(`<div class="row-item"><div class="row-main"><div class="row-title">👀 盯盘 ${esc(w.name || w.symbol || w)}</div><div class="row-sub">实时盯梢</div></div><span class="tag tag-purp">WATCH</span></div>`);
+  for (const p of (fin.positions || [])) {
+    finRows.push(`<div class="row-item"><div class="row-main"><div class="row-title">💼 ${esc(p.name || p.symbol)} (${esc(p.qty || '--')}${esc(p.unit || '')})</div><div class="row-sub">现价 ¥${Number(p.livePrice || 0).toLocaleString()} · 均价 ¥${Number(p.avgCost || 0).toLocaleString()} · 今日 ${esc(fmtSignedMoney(p.dayPnl, p.currency))}</div></div><span class="tag ${p.unrealizedPnl >= 0 ? 'tag-green' : 'tag-rose'}">浮盈 ${esc(fmtSignedMoney(p.unrealizedPnl, p.currency))}</span></div>`);
+  }
+  for (const g of (fin.guards || [])) {
+    const modeLbl = g.mode === 'trailing' ? `追踪止盈(回撤${g.trailDrop}%)` : '固定锁盈';
+    finRows.push(`<div class="row-item"><div class="row-main"><div class="row-title">🛡️ 哨兵 ${esc(g.name || g.symbol)} · ${esc(modeLbl)}</div><div class="row-sub">当前 ${Number(g.lastMetric || 0).toFixed(2)}% · 激活 +${g.armValue}% · 预计保护线 +${Number(g.floorValue || 0).toFixed(2)}%</div></div><span class="tag tag-amber">${esc(g.state || 'watching')}</span></div>`);
+  }
+  for (const w of (fin.watches || [])) {
+    finRows.push(`<div class="row-item"><div class="row-main"><div class="row-title">👀 盯盘 ${esc(w.name || w.symbol || w)}</div><div class="row-sub">${w.price ? ('现价 ' + Number(w.price).toLocaleString() + (Number.isFinite(w.changePct) ? ` (${w.changePct >= 0 ? '+' : ''}${w.changePct.toFixed(2)}%)` : '')) : '实时盯梢'}</div></div><span class="tag tag-purp">WATCH</span></div>`);
+  }
   document.getElementById('financeList').innerHTML = finRows.join('');
 }
 
