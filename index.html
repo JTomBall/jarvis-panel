@@ -337,9 +337,9 @@
         <div class="card-meta" id="lastSync">未同步</div>
       </div>
       <div class="stats-grid" id="coreStats">
-        <div class="stat"><div class="stat-k">Mac mini 中枢</div><div class="stat-v">--</div><div class="stat-s">等待连接</div></div>
-        <div class="stat"><div class="stat-k">Windows 主机</div><div class="stat-v">--</div><div class="stat-s">--</div></div>
-        <div class="stat"><div class="stat-k">AI 剩余额度</div><div class="stat-v">--</div><div class="stat-s">--</div></div>
+        <div class="stat"><div class="stat-k">Mac mini / Windows</div><div class="stat-v">--</div><div class="stat-s">等待连接</div></div>
+        <div class="stat"><div class="stat-k">🐱 哈基米额度</div><div class="stat-v">--</div><div class="stat-s">--</div></div>
+        <div class="stat"><div class="stat-k">🐟 大肥鱼 / DSH 余额</div><div class="stat-v">--</div><div class="stat-s">--</div></div>
         <div class="stat"><div class="stat-k">京葉ガス本月预估</div><div class="stat-v">--</div><div class="stat-s">--</div></div>
       </div>
     </div>
@@ -1154,6 +1154,20 @@ async function saveEnergyTariff() {
 }
 
 // ==================== 4. Render Full Overview ====================
+function formatDeepSeekSummary(ds) {
+  if (!ds) return { text: '未绑定', sub: '未配置查账 Key', color: 'var(--muted)', low: false };
+  if (!ds.ok) return { text: '查询异常', sub: ds.error || '稍后重试', color: 'var(--rose)', low: true };
+  const cny = ds.cny && Number.isFinite(Number(ds.cny.total)) ? Number(ds.cny.total) : null;
+  const usd = ds.usd && Number.isFinite(Number(ds.usd.total)) ? Number(ds.usd.total) : 0;
+  let text = cny !== null ? `¥${cny.toFixed(2)}` : (usd > 0 ? `$${usd.toFixed(2)}` : '--');
+  if (cny !== null && usd > 0) text += ` / $${usd.toFixed(2)}`;
+  const color = !ds.isAvailable ? 'var(--rose)' : (ds.isLow ? 'var(--amber)' : 'var(--green)');
+  const sub = !ds.isAvailable
+    ? '⚠️ 余额耗尽已停用'
+    : (ds.isLow ? `🟠 偏低（≤¥${ds.lowThresholdCny ?? 5} 预警）` : `充值 ¥${Number((ds.cny && ds.cny.toppedUp) || 0).toFixed(2)} + 赠 ¥${Number((ds.cny && ds.cny.granted) || 0).toFixed(2)}`);
+  return { text, sub, color, low: Boolean(ds.isLow || !ds.isAvailable) };
+}
+
 function renderOverview(d) {
   lastOverview = d;
   document.getElementById('lastSync').textContent = '同步于 ' + new Date().toLocaleTimeString('zh-CN', { hour12: false });
@@ -1161,12 +1175,33 @@ function renderOverview(d) {
 
   const q5 = d.system.agyQuota && d.system.agyQuota['gemini-5h'];
   const qw = d.system.agyQuota && d.system.agyQuota['gemini-weekly'];
+  const dsInfo = formatDeepSeekSummary(d.sentinel && d.sentinel.deepSeek);
+  const topUpUrl = (d.sentinel && d.sentinel.deepSeekTopUpUrl) || 'https://platform.deepseek.com/top_up';
   const enPred = d.energy ? d.energy.combinedMonthPredYen : 0;
   document.getElementById('coreStats').innerHTML = `
-    <div class="stat"><div class="stat-k">Mac mini 中枢</div><div class="stat-v" style="color:var(--green)">ONLINE</div><div class="stat-s">运行 ${fmtUptime(d.system.uptimeSec)} · 剩 ${d.system.freeMemGb}GB</div></div>
-    <div class="stat"><div class="stat-k">Windows 主机</div><div class="stat-v" style="color:${d.system.windowsAlive ? 'var(--accent)' : 'var(--amber)'}">${d.system.windowsAlive ? '在线' : '离线'}</div><div class="stat-s">${d.system.telegramPollingActive ? 'Mac 已接管 Bot' : '热备待命中'}</div></div>
-    <div class="stat"><div class="stat-k">AI 剩余额度</div><div class="stat-v">${q5 ? q5.lastPct + '%' : '--'}</div><div class="stat-s">周剩余 ${qw ? qw.lastPct + '%' : '--'}</div></div>
-    <div class="stat"><div class="stat-k">京葉ガス本月预估</div><div class="stat-v" style="color:var(--amber)">¥${Number(enPred || 0).toLocaleString()}</div><div class="stat-s">40A 电力 + 燃气</div></div>
+    <div class="stat">
+      <div class="stat-k">Mac mini / Windows</div>
+      <div class="stat-v" style="color:var(--green)">在线 <span style="font-size:12px;font-weight:700;color:${d.system.windowsAlive ? 'var(--accent)' : 'var(--amber)'}">· PC ${d.system.windowsAlive ? '在线' : '离线'}</span></div>
+      <div class="stat-s">运行 ${fmtUptime(d.system.uptimeSec)} · 剩 ${d.system.freeMemGb}GB</div>
+    </div>
+    <div class="stat">
+      <div class="stat-k">🐱 哈基米额度</div>
+      <div class="stat-v">${q5 ? q5.lastPct + '%' : '--'}</div>
+      <div class="stat-s">周剩余 ${qw ? qw.lastPct + '%' : '--'}</div>
+    </div>
+    <div class="stat">
+      <div class="stat-k" style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
+        <span>🐟 大肥鱼 / DSH</span>
+        <a href="${esc(topUpUrl)}" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:none;font-weight:700;font-size:11px;">💳 充值 ↗</a>
+      </div>
+      <div class="stat-v" style="color:${dsInfo.color}">${esc(dsInfo.text)}</div>
+      <div class="stat-s">${esc(dsInfo.sub)}</div>
+    </div>
+    <div class="stat">
+      <div class="stat-k">京葉ガス本月预估</div>
+      <div class="stat-v" style="color:var(--amber)">¥${Number(enPred || 0).toLocaleString()}</div>
+      <div class="stat-s">40A 电力 + 燃气</div>
+    </div>
   `;
 
   // 40A Power & Washer
@@ -1481,18 +1516,28 @@ async function commitDocScan(addToCalendar, addToLedger) {
 function renderSentinel(sent, agyQuota) {
   if (!sent) return;
   document.getElementById('sentinelTotalMeta').textContent = `月固定 ¥${Number(sent.monthlyFixedYen || 0).toLocaleString()}`;
-  const ds = sent.deepSeek;
-  let dsVal = '未绑定';
-  if (ds && ds.ok && ds.balanceInfos && ds.balanceInfos[0]) {
-    dsVal = `${ds.balanceInfos[0].total_balance} ${ds.balanceInfos[0].currency}`;
-  } else if (ds && ds.totalBalance != null) {
-    dsVal = `${ds.totalBalance} ${ds.currency || 'CNY'}`;
-  }
+  const dsInfo = formatDeepSeekSummary(sent.deepSeek);
+  const topUpUrl = sent.deepSeekTopUpUrl || 'https://platform.deepseek.com/top_up';
   const q5 = agyQuota && agyQuota['gemini-5h'];
   const qw = agyQuota && agyQuota['gemini-weekly'];
+  const q5Reset = q5 && q5.resetTime ? new Date(q5.resetTime).toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit', hour12: false }) : '';
   document.getElementById('sentinelAiGrid').innerHTML = `
-    <div class="stat"><div class="stat-k">DeepSeek 余额</div><div class="stat-v" style="font-size:15px;">${esc(dsVal)}</div><div class="stat-s">0 消耗实时直查</div></div>
-    <div class="stat"><div class="stat-k">Antigravity 额度</div><div class="stat-v" style="font-size:15px;">${q5 ? q5.lastPct + '%' : '--'} / 周 ${qw ? qw.lastPct + '%' : '--'}</div><div class="stat-s">自动追踪重置时间</div></div>
+    <div class="stat" style="grid-column:span 2;">
+      <div class="stat-k" style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+        <span>🐟 大肥鱼 / DSH 余额（DeepSeek）</span>
+        <span style="display:flex;gap:6px;">
+          <button class="btn-ghost" style="padding:3px 8px;font-size:11px;" onclick="refreshDeepSeekNow()">🔄 刷余额</button>
+          <a class="btn-primary" style="text-decoration:none;padding:3px 9px;font-size:11px;" href="${esc(topUpUrl)}" target="_blank" rel="noopener">💳 DSH 快捷充值 ↗</a>
+        </span>
+      </div>
+      <div class="stat-v" style="font-size:18px;color:${dsInfo.color}">${esc(dsInfo.text)}</div>
+      <div class="stat-s">${esc(dsInfo.sub)}</div>
+    </div>
+    <div class="stat" style="grid-column:span 2;">
+      <div class="stat-k">🐱 哈基米额度（Antigravity）</div>
+      <div class="stat-v" style="font-size:17px;">5h ${q5 ? q5.lastPct + '%' : '--'} · 周 ${qw ? qw.lastPct + '%' : '--'}</div>
+      <div class="stat-s">${q5Reset ? ('5h 窗口预计 ' + esc(q5Reset) + ' 重置') : '自动追踪重置时间'}</div>
+    </div>
   `;
   document.getElementById('subList').innerHTML = (sent.subscriptions || []).map((s) => `
     <div class="row-item">
@@ -1503,6 +1548,16 @@ function renderSentinel(sent, agyQuota) {
       </div>
     </div>
   `).join('');
+}
+async function refreshDeepSeekNow() {
+  showToast('正在实时查询 DeepSeek / DSH 余额…');
+  const r = await apiFetch('/api/jarvis/balance/refresh', { method: 'POST', body: '{}' });
+  if (r && r.ok) {
+    showToast(`🐟 DSH 最新余额：¥${Number((r.cny && r.cny.total) || 0).toFixed(2)}`);
+    refreshAll();
+  } else {
+    showToast('查账失败：' + ((r && r.error) || '未知错误'));
+  }
 }
 async function addSubscription() {
   const name = document.getElementById('subName').value.trim();
